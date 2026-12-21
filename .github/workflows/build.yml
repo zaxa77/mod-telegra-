@@ -18,7 +18,11 @@ jobs:
       - name: Free disk space
         working-directory: .
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /usr/local/share/boost
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/share/swift /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/powershell
+          sudo docker image prune -af || true
+          sudo apt-get clean
           df -h /
 
       - uses: actions/checkout@v4
@@ -96,6 +100,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Gradle memory settings
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx3g
+          EOF
+
       - name: Insert API keys
         env:
           API_ID: ${{ secrets.API_ID }}
@@ -105,7 +118,25 @@ jobs:
           sed -i -E "s/(APP_ID = )[0-9]+;/\1${API_ID};/; s/(APP_HASH = )\"[^\"]*\";/\1\"${API_HASH}\";/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon --parallel :TMessagesProj_App:assembleAfatDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain --max-workers=4 \
+            :TMessagesProj_App:assembleAfatDebug --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Show real error
+        if: failure()
+        working-directory: .
+        run: |
+          df -h /
+          free -h
+          grep -n -m1 -A30 "What went wrong" build.log || true
+          grep -n -E "error:|No space left|OutOfMemoryError|ninja: build stopped" build.log | head -50 || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log
 
       - uses: actions/upload-artifact@v4
         with:
