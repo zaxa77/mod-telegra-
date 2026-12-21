@@ -26,9 +26,6 @@ jobs:
           df -h /
 
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 1
 
       # The repo was uploaded without submodule links, so actions/checkout cannot fetch them.
       # Fetch each one at the exact commit pinned by upstream DrKLO/Telegram 13.4.6 (7421).
