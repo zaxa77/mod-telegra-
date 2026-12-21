@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="FeathSettings">Настройки Feathgram</string>
+    <string name="FeathCategories">Категории</string>
+    <string name="FeathGeneral">Основные</string>
+    <string name="FeathAppearance">Внешний вид</string>
+    <string name="FeathChats">Чаты</string>
+    <string name="FeathPlugins">Плагины</string>
+    <string name="FeathOther">Другое</string>
+    <string name="FeathLinks">Ссылки</string>
+    <string name="FeathLinkChannel">Канал</string>
+    <string name="FeathLinkChats">Чаты</string>
+    <string name="FeathLinkTranslation">Перевод</string>
+    <string name="FeathLinkWebsite">Веб-сайт</string>
+    <string name="FeathSnow">Снег</string>
+    <string name="FeathSnowInfo">Снегопад только внутри чатов. Эффект лёгкий и ставится на паузу, когда экран не виден или включён режим экономии заряда.</string>
+    <string name="FeathComingSoon">Скоро</string>
+</resources>

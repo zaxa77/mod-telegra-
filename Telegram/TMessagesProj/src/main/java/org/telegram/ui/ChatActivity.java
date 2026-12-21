@@ -458,6 +458,7 @@ public class ChatActivity extends BaseFragment implements
     private WallpaperBitmapProvider wallpaperBitmapProvider = new WallpaperBitmapProvider();
 
     private ChatActivityFadeView chatActivityFadeView;
+    private org.telegram.ui.Components.FeathSnowView feathSnowView;
     protected ChatActivityEnterView chatActivityEnterView;
     private ChatActivityEnterTopView chatActivityEnterTopView;
     private ChatReplyContainer replyLayout;
@@ -7142,6 +7143,9 @@ public class ChatActivity extends BaseFragment implements
         glassEngine.addScrolledView(chatListView);
 
         contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+
+        feathSnowView = new org.telegram.ui.Components.FeathSnowView(context);
+        contentView.addView(feathSnowView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);
@@ -31342,6 +31346,10 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (feathSnowView != null) {
+            feathSnowView.setResumed(true);
+            feathSnowView.refresh();
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -31573,6 +31581,9 @@ public class ChatActivity extends BaseFragment implements
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
+        if (feathSnowView != null) {
+            feathSnowView.setResumed(false);
+        }
         scrolling = false;
         if (scrimPopupWindow != null) {
             scrimPopupWindow.setPauseNotifications(false);

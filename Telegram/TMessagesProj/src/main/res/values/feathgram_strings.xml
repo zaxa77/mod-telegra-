@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="FeathSettings">Feathgram Settings</string>
+    <string name="FeathCategories">Categories</string>
+    <string name="FeathGeneral">General</string>
+    <string name="FeathAppearance">Appearance</string>
+    <string name="FeathChats">Chats</string>
+    <string name="FeathPlugins">Plugins</string>
+    <string name="FeathOther">Other</string>
+    <string name="FeathLinks">Links</string>
+    <string name="FeathLinkChannel">Channel</string>
+    <string name="FeathLinkChats">Chats</string>
+    <string name="FeathLinkTranslation">Translation</string>
+    <string name="FeathLinkWebsite">Website</string>
+    <string name="FeathSnow">Snow</string>
+    <string name="FeathSnowInfo">Snowfall inside chats only. It is lightweight and is paused when the screen is not visible or battery saver is on.</string>
+    <string name="FeathComingSoon">Coming soon</string>
+</resources>

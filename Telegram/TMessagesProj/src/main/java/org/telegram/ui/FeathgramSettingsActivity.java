@@ -1,0 +1,145 @@
+package org.telegram.ui;
+
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.app.Activity;
+import android.content.Context;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+import org.telegram.ui.Components.UniversalFragment;
+
+import java.util.ArrayList;
+
+/** Main screen of the Feathgram mod settings: categories and links. Everything except "General" is a stub for now. */
+public class FeathgramSettingsActivity extends UniversalFragment {
+
+    private static final int ID_GENERAL = 1;
+    private static final int ID_APPEARANCE = 2;
+    private static final int ID_CHATS = 3;
+    private static final int ID_PLUGINS = 4;
+    private static final int ID_OTHER = 5;
+
+    private static final int ID_LINK_CHANNEL = 10;
+    private static final int ID_LINK_CHATS = 11;
+    private static final int ID_LINK_TRANSLATION = 12;
+    private static final int ID_LINK_WEBSITE = 13;
+
+    private HeaderView headerView;
+
+    @Override
+    protected boolean useSimpleActionBar() {
+        return true;
+    }
+
+    @Override
+    public View createView(Context context) {
+        setHasOwnBackground(true);
+        fragmentView = super.createView(context);
+        listView.setSections();
+        listView.setSectionsDrawBackground(true);
+        return fragmentView;
+    }
+
+    @Override
+    protected RecyclerListView getListViewForSimpleGlass() {
+        return listView;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
+    @Override
+    protected CharSequence getTitle() {
+        return getString(R.string.FeathSettings);
+    }
+
+    @Override
+    protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (headerView == null) {
+            headerView = new HeaderView(getContext());
+        }
+        items.add(UItem.asCustom(headerView, 170));
+
+        items.add(UItem.asHeader(getString(R.string.FeathCategories)));
+        items.add(UItem.asButton(ID_GENERAL, R.drawable.msg_settings, getString(R.string.FeathGeneral)));
+        items.add(UItem.asButton(ID_APPEARANCE, R.drawable.msg_theme, getString(R.string.FeathAppearance)));
+        items.add(UItem.asButton(ID_CHATS, R.drawable.msg_discussion, getString(R.string.FeathChats)));
+        items.add(UItem.asButton(ID_PLUGINS, R.drawable.msg_bots, getString(R.string.FeathPlugins)));
+        items.add(UItem.asButton(ID_OTHER, R.drawable.msg_fave, getString(R.string.FeathOther)));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(getString(R.string.FeathLinks)));
+        items.add(UItem.asButton(ID_LINK_CHANNEL, R.drawable.msg_channel, getString(R.string.FeathLinkChannel), "@Feathgram"));
+        items.add(UItem.asButton(ID_LINK_CHATS, R.drawable.msg_groups, getString(R.string.FeathLinkChats), "@FeathForum"));
+        items.add(UItem.asButton(ID_LINK_TRANSLATION, R.drawable.msg_translate, getString(R.string.FeathLinkTranslation), "Crowdin"));
+        items.add(UItem.asButton(ID_LINK_WEBSITE, R.drawable.msg_language, getString(R.string.FeathLinkWebsite), "feathgram.app"));
+        items.add(UItem.asShadow(null));
+    }
+
+    @Override
+    protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_GENERAL) {
+            presentFragment(new FeathgramGeneralActivity());
+            return;
+        }
+        switch (item.id) {
+            case ID_APPEARANCE:
+            case ID_CHATS:
+            case ID_PLUGINS:
+            case ID_OTHER:
+            case ID_LINK_CHANNEL:
+            case ID_LINK_CHATS:
+            case ID_LINK_TRANSLATION:
+            case ID_LINK_WEBSITE:
+                showStub();
+                break;
+        }
+    }
+
+    @Override
+    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
+    }
+
+    private void showStub() {
+        final Activity activity = getParentActivity();
+        if (activity != null) {
+            Toast.makeText(activity, getString(R.string.FeathComingSoon), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private static class HeaderView extends LinearLayout {
+        HeaderView(Context context) {
+            super(context);
+            setOrientation(VERTICAL);
+            setGravity(Gravity.CENTER_HORIZONTAL);
+
+            final ImageView logo = new ImageView(context);
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setImageResource(R.drawable.feathgram_logo);
+            addView(logo, LayoutHelper.createLinear(84, 84, Gravity.CENTER_HORIZONTAL, 0, 24, 0, 0));
+
+            final TextView title = new TextView(context);
+            title.setTypeface(AndroidUtilities.bold());
+            title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
+            title.setText("Feathgram");
+            title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 14, 0, 0));
+        }
+    }
+}
