@@ -96,6 +96,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Insert API keys
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+        run: |
+          test -n "$API_ID" && test -n "$API_HASH"
+          sed -i -E "s/(APP_ID = )[0-9]+;/\1${API_ID};/; s/(APP_HASH = )\"[^\"]*\";/\1\"${API_HASH}\";/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+
       - name: Build debug APK
         run: ./gradlew --no-daemon --parallel :TMessagesProj_App:assembleAfatDebug --stacktrace
 
