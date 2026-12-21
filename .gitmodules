@@ -1,0 +1,86 @@
+[submodule "TMessagesProj/jni/tlottie"]
+	path = Telegram/TMessagesProj/jni/tlottie
+	url = https://github.com/dkaraush/tlottie.git
+[submodule "TMessagesProj/jni/third_party/libvpx"]
+	path = Telegram/TMessagesProj/jni/third_party/libvpx
+	url = https://github.com/webmproject/libvpx.git
+[submodule "TMessagesProj/jni/third_party/dav1d"]
+	path = Telegram/TMessagesProj/jni/third_party/dav1d
+	url = https://github.com/videolan/dav1d.git
+[submodule "TMessagesProj/jni/third_party/ffmpeg"]
+	path = Telegram/TMessagesProj/jni/third_party/ffmpeg
+	url = https://github.com/FFmpeg/FFmpeg.git
+[submodule "TMessagesProj/lib/jlatexmath"]
+	path = Telegram/TMessagesProj_Modules/jlatexmath
+	url = https://github.com/dkaraush/jlatexmath-android.git
+[submodule "TMessagesProj/jni/third_party/xiph/ogg"]
+	path = Telegram/TMessagesProj/jni/third_party/xiph/ogg
+	url = https://github.com/xiph/ogg.git
+[submodule "TMessagesProj/jni/third_party/xiph/opusfile"]
+	path = Telegram/TMessagesProj/jni/third_party/xiph/opusfile
+	url = https://github.com/xiph/opusfile.git
+[submodule "TMessagesProj/jni/third_party/xiph/opus"]
+	path = Telegram/TMessagesProj/jni/third_party/xiph/opus
+	url = https://github.com/xiph/opus.git
+[submodule "TMessagesProj/jni/third_party/libyuv"]
+	path = Telegram/TMessagesProj/jni/third_party/libyuv
+	url = https://chromium.googlesource.com/libyuv/libyuv
+[submodule "TMessagesProj/jni/third_party/openh264"]
+	path = Telegram/TMessagesProj/jni/third_party/openh264
+	url = https://github.com/cisco/openh264.git
+[submodule "TMessagesProj/jni/third_party/boringssl"]
+	path = Telegram/TMessagesProj/jni/third_party/boringssl
+	url = https://github.com/google/boringssl.git
+[submodule "TMessagesProj/jni/td"]
+	path = Telegram/TMessagesProj/jni/td
+	url = https://github.com/tdlib/td.git
+[submodule "TMessagesProj_Modules/media"]
+	path = Telegram/TMessagesProj_Modules/media
+	url = https://github.com/Arseny271/media.git
+[submodule "TMessagesProj/jni/third_party/absl"]
+	path = Telegram/TMessagesProj/jni/third_party/absl
+	url = https://github.com/abseil/abseil-cpp.git
+[submodule "TMessagesProj/jni/tgcalls"]
+	path = Telegram/TMessagesProj/jni/tgcalls
+	url = https://github.com/TelegramMessenger/tgcalls.git
+[submodule "TMessagesProj/jni/wallet-engine"]
+	path = Telegram/TMessagesProj/jni/wallet-engine
+	url = https://github.com/dkaraush/wallet-engine.git
+[submodule "TMessagesProj/jni/third_party/boost-regex"]
+	path = Telegram/TMessagesProj/jni/third_party/boost-regex
+	url = https://github.com/boostorg/regex.git
+[submodule "TMessagesProj/jni/third_party/libprisma"]
+	path = Telegram/TMessagesProj/jni/third_party/libprisma
+	url = https://github.com/TelegramMessenger/libprisma.git
+[submodule "TMessagesProj/jni/tinylid"]
+	path = Telegram/TMessagesProj/jni/tinylid
+	url = https://github.com/dkaraush/tinylid.git
+[submodule "TMessagesProj/jni/twidget/widget-sandbox"]
+	path = Telegram/TMessagesProj/jni/twidget/widget-sandbox
+	url = https://github.com/TelegramMessenger/widget-sandbox.git
+[submodule "TMessagesProj/jni/twidget/twidget"]
+	path = Telegram/TMessagesProj/jni/twidget/twidget
+	url = https://github.com/TelegramMessenger/twidget.git
+[submodule "TMessagesProj/jni/tinyasr"]
+	path = Telegram/TMessagesProj/jni/tinyasr
+	url = https://github.com/dkaraush/tinyasr.git
+[submodule "TMessagesProj/jni/twidget/nova"]
+	path = Telegram/TMessagesProj/jni/twidget/nova-safe
+	url = https://github.com/TelegramMessenger/nova-safe.git
+	branch = tdesktop-perf
+[submodule "TMessagesProj/jni/voip/webrtc"]
+	path = Telegram/TMessagesProj/jni/voip/webrtc
+	url = https://github.com/ali-fareed/webrtc.git
+	branch = telegram-m159
+[submodule "TMessagesProj/jni/third_party/libsrtp"]
+	path = Telegram/TMessagesProj/jni/third_party/libsrtp
+	url = https://chromium.googlesource.com/chromium/deps/libsrtp
+[submodule "TMessagesProj/jni/third_party/sframe"]
+	path = Telegram/TMessagesProj/jni/third_party/sframe
+	url = https://github.com/cisco/sframe
+[submodule "TMessagesProj/jni/third_party/sqlite"]
+	path = Telegram/TMessagesProj/jni/third_party/sqlite
+	url = https://github.com/sqlite/sqlite.git
+[submodule "TMessagesProj/jni/mtproto-engine"]
+	path = Telegram/TMessagesProj/jni/mtproto-engine
+	url = https://github.com/TelegramMessenger/mtproto-engine.git
