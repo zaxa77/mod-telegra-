@@ -23,6 +23,65 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      # The repo was uploaded without submodule links, so actions/checkout cannot fetch them.
+      # Fetch each one at the exact commit pinned by upstream DrKLO/Telegram 13.4.6 (7421).
+      - name: Fetch submodules
+        run: |
+          set -euo pipefail
+          fetch_one() {
+            sha="$1"; path="$2"; url="$3"
+            for attempt in 1 2 3; do
+              rm -rf "$path"
+              mkdir -p "$path"
+              git -C "$path" init -q
+              git -C "$path" remote add origin "$url"
+              if { git -C "$path" fetch -q --depth=1 origin "$sha" || git -C "$path" fetch -q origin; } \
+                 && git -C "$path" checkout -q --force "$sha"; then
+                if [ -f "$path/.gitmodules" ]; then
+                  git -C "$path" submodule update --init --recursive --depth=1
+                fi
+                echo "ok   $path @ ${sha:0:9}"
+                return 0
+              fi
+              echo "retry $path (attempt $attempt)" >&2
+              sleep 5
+            done
+            echo "FAILED $path" >&2
+            return 1
+          }
+          export -f fetch_one
+          grep -v '^#' <<'EOF' | xargs -P 6 -L 1 bash -c 'fetch_one "$@"' _
+          0ba93d87ea300178ad8d2c0f6acdf636163d0000 TMessagesProj/jni/mtproto-engine https://github.com/TelegramMessenger/mtproto-engine.git
+          022d60202e446ad1287b9fb68e687c8a0760788b TMessagesProj/jni/td https://github.com/tdlib/td.git
+          acbf59f0b6108af3afff0d64c7125ac25a27884a TMessagesProj/jni/tgcalls https://github.com/TelegramMessenger/tgcalls.git
+          d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70 TMessagesProj/jni/third_party/absl https://github.com/abseil/abseil-cpp.git
+          4cbcd3078e6ae10d05124379623a1bf03fcb9350 TMessagesProj/jni/third_party/boost-regex https://github.com/boostorg/regex.git
+          3dc4b63808921e914a3fb1fa61869abc3938781b TMessagesProj/jni/third_party/boringssl https://github.com/google/boringssl.git
+          6c7bee685677fd997a431302be4fea8ea4017606 TMessagesProj/jni/third_party/dav1d https://github.com/videolan/dav1d.git
+          74e4393595cf2b5857f0da925c4e0dd74ea306e5 TMessagesProj/jni/third_party/ffmpeg https://github.com/FFmpeg/FFmpeg.git
+          94640c63c20eacdf70e37e23198d9ab53c802ebd TMessagesProj/jni/third_party/libprisma https://github.com/TelegramMessenger/libprisma.git
+          cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e TMessagesProj/jni/third_party/libsrtp https://chromium.googlesource.com/chromium/deps/libsrtp
+          6df3ec34557879fff673706f4a1d9fbd0f3a6f0e TMessagesProj/jni/third_party/libvpx https://github.com/webmproject/libvpx.git
+          1e2e3a35993609da1d89ac170b907719d555f4b3 TMessagesProj/jni/third_party/libyuv https://chromium.googlesource.com/libyuv/libyuv
+          1bca62311e447fd9c39fc93de2c4b96cd5ce971c TMessagesProj/jni/third_party/openh264 https://github.com/cisco/openh264.git
+          6a37f061f4eda0c6594c91ecf99b5ff498c8c124 TMessagesProj/jni/third_party/sframe https://github.com/cisco/sframe
+          57520227c95396ce39ba6ecaac8d475b78dd3964 TMessagesProj/jni/third_party/sqlite https://github.com/sqlite/sqlite.git
+          be05b13e98b048f0b5a0f5fa8ce514d56db5f822 TMessagesProj/jni/third_party/xiph/ogg https://github.com/xiph/ogg.git
+          22244de5a79bd1d6d623c32e72bf1954b56235be TMessagesProj/jni/third_party/xiph/opus https://github.com/xiph/opus.git
+          a55c164e9891a9326188b7d4d216ec9a88373739 TMessagesProj/jni/third_party/xiph/opusfile https://github.com/xiph/opusfile.git
+          70dc7786290e6481693242ab9f296b6e446576e1 TMessagesProj/jni/tinyasr https://github.com/dkaraush/tinyasr.git
+          5fea3f090665ecec763589a5b1c5af43595e3e6d TMessagesProj/jni/tinylid https://github.com/dkaraush/tinylid.git
+          59164037c284f877c75b9b791d2cdd098b4352a9 TMessagesProj/jni/tlottie https://github.com/dkaraush/tlottie.git
+          a0d05eaabffd719627c9e7304604d60af04acb32 TMessagesProj/jni/twidget/nova-safe https://github.com/TelegramMessenger/nova-safe.git
+          fc24c4ebaf8cbdf4ffb4efa9b5ef2fbe504c11f4 TMessagesProj/jni/twidget/twidget https://github.com/TelegramMessenger/twidget.git
+          e4601ae1873e5421d46eb4020124241531460adf TMessagesProj/jni/twidget/widget-sandbox https://github.com/TelegramMessenger/widget-sandbox.git
+          f52456fd658c01de0551d23a44ebfffe0f35c128 TMessagesProj/jni/voip/webrtc https://github.com/ali-fareed/webrtc.git
+          5c65e47cb8d68727c20d89382d0bc51292486b9a TMessagesProj/jni/wallet-engine https://github.com/dkaraush/wallet-engine.git
+          7f5bf74af829081093b01155dbdd85acd2ee7c90 TMessagesProj_Modules/jlatexmath https://github.com/dkaraush/jlatexmath-android.git
+          393837e1b6f2591d0fa943c176fefeb5952955ad TMessagesProj_Modules/media https://github.com/Arseny271/media.git
+          EOF
+          test -f TMessagesProj_Modules/media/build-logic-settings/settings.gradle* || ls TMessagesProj_Modules/media/build-logic-settings
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
