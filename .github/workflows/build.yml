@@ -2,10 +2,19 @@ name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: "debug = fast to test (package ...beta), standalone = release build: minified, smooth (package ...web)"
+        type: choice
+        options:
+          - debug
+          - standalone
+        default: debug
   push:
     branches: [main]
     paths-ignore:
       - "**.md"
+      - ".github/**"
 
 jobs:
   build:
@@ -117,11 +126,14 @@ jobs:
           test -n "$API_ID" && test -n "$API_HASH"
           sed -i -E "s/(APP_ID = )[0-9]+;/\1${API_ID};/; s/(APP_HASH = )\"[^\"]*\";/\1\"${API_HASH}\";/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 
-      - name: Build debug APK
+      - name: Build APK (${{ inputs.build_type || 'debug' }})
+        env:
+          BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
         run: |
           set -o pipefail
+          if [ "$BUILD_TYPE" = "standalone" ]; then TASK=assembleAfatStandalone; else TASK=assembleAfatDebug; fi
           ./gradlew --no-daemon --console=plain --max-workers=4 \
-            :TMessagesProj_App:assembleAfatDebug --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+            ":TMessagesProj_App:$TASK" --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Show real error
         if: failure()
@@ -140,6 +152,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: telegram-mod-debug-apk
+          name: telegram-mod-${{ inputs.build_type || 'debug' }}-apk
           path: Telegram/TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
