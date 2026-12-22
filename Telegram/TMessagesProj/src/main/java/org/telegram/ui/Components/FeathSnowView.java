@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.os.PowerManager;
-import android.os.SystemClock;
 import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -19,7 +18,7 @@ import java.util.Random;
  * Performance notes:
  *  - a small fixed pool of flakes, no allocations while drawing;
  *  - flakes are drawn with three drawPoints() calls (one per size class);
- *  - the frame rate is capped (30 fps and lower on weak devices);
+ *  - frames are driven by vsync (postInvalidateOnAnimation), motion is time based, so it is smooth;
  *  - the view does not intercept touches;
  *  - nothing runs (and the view is GONE) when snow is disabled, the screen is not visible,
  *    or battery saver is on.
@@ -33,7 +32,6 @@ public class FeathSnowView extends View {
     private final int[] classStart = new int[CLASSES + 1];
 
     private final int total;
-    private final int frameDelay;
 
     private final float[] baseX;
     private final float[] y;
@@ -49,14 +47,6 @@ public class FeathSnowView extends View {
     private boolean resumed = true;
     private boolean windowVisible = true;
     private boolean running;
-    private boolean tickScheduled;
-
-    private final Runnable tick = () -> {
-        tickScheduled = false;
-        if (running) {
-            invalidate();
-        }
-    };
 
     public FeathSnowView(Context context) {
         super(context);
@@ -65,13 +55,10 @@ public class FeathSnowView extends View {
         final int small, mid, big;
         if (perf == SharedConfig.PERFORMANCE_CLASS_LOW) {
             small = 8; mid = 6; big = 4;
-            frameDelay = 50;
         } else if (perf == SharedConfig.PERFORMANCE_CLASS_AVERAGE) {
             small = 14; mid = 10; big = 6;
-            frameDelay = 40;
         } else {
             small = 20; mid = 14; big = 8;
-            frameDelay = 33;
         }
         total = small + mid + big;
         classStart[0] = 0;
@@ -144,8 +131,6 @@ public class FeathSnowView extends View {
             invalidate();
         } else if (!shouldRun && running) {
             running = false;
-            removeCallbacks(tick);
-            tickScheduled = false;
         }
     }
 
@@ -189,8 +174,9 @@ public class FeathSnowView extends View {
         if (!running || viewW <= 0 || viewH <= 0) {
             return;
         }
-        final long now = SystemClock.uptimeMillis();
-        final float dt = lastTime == 0 ? 0f : Math.min(0.05f, (now - lastTime) / 1000f);
+        // getDrawingTime() is the vsync frame time, so motion stays even when draw calls jitter
+        final long now = getDrawingTime();
+        final float dt = lastTime == 0 ? 0f : Math.max(0f, Math.min(0.05f, (now - lastTime) / 1000f));
         lastTime = now;
 
         final float margin = AndroidUtilities.dpf2(6);
@@ -209,9 +195,7 @@ public class FeathSnowView extends View {
             canvas.drawPoints(pts, classStart[c] * 2, count * 2, paints[c]);
         }
 
-        if (!tickScheduled) {
-            tickScheduled = true;
-            postDelayed(tick, frameDelay);
-        }
+        // next frame on the next vsync: steady motion at the display refresh rate
+        postInvalidateOnAnimation();
     }
 }

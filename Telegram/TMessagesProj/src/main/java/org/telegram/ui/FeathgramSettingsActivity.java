@@ -1,7 +1,5 @@
 package org.telegram.ui;
 
-import static org.telegram.messenger.LocaleController.getString;
-
 import android.app.Activity;
 import android.content.Context;
 import android.util.TypedValue;
@@ -13,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FeathConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
@@ -65,7 +64,7 @@ public class FeathgramSettingsActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return getString(R.string.FeathSettings);
+        return FeathConfig.str(R.string.FeathSettings);
     }
 
     @Override
@@ -75,19 +74,19 @@ public class FeathgramSettingsActivity extends UniversalFragment {
         }
         items.add(UItem.asCustom(headerView, 170));
 
-        items.add(UItem.asHeader(getString(R.string.FeathCategories)));
-        items.add(UItem.asButton(ID_GENERAL, R.drawable.msg_settings, getString(R.string.FeathGeneral)));
-        items.add(UItem.asButton(ID_APPEARANCE, R.drawable.msg_theme, getString(R.string.FeathAppearance)));
-        items.add(UItem.asButton(ID_CHATS, R.drawable.msg_discussion, getString(R.string.FeathChats)));
-        items.add(UItem.asButton(ID_PLUGINS, R.drawable.msg_bots, getString(R.string.FeathPlugins)));
-        items.add(UItem.asButton(ID_OTHER, R.drawable.msg_fave, getString(R.string.FeathOther)));
+        items.add(UItem.asHeader(FeathConfig.str(R.string.FeathCategories)));
+        items.add(UItem.asButton(ID_GENERAL, R.drawable.msg_settings, FeathConfig.str(R.string.FeathGeneral)));
+        items.add(UItem.asButton(ID_APPEARANCE, R.drawable.msg_theme, FeathConfig.str(R.string.FeathAppearance)));
+        items.add(UItem.asButton(ID_CHATS, R.drawable.msg_discussion, FeathConfig.str(R.string.FeathChats)));
+        items.add(UItem.asButton(ID_PLUGINS, R.drawable.msg_bots, FeathConfig.str(R.string.FeathPlugins)));
+        items.add(UItem.asButton(ID_OTHER, R.drawable.msg_fave, FeathConfig.str(R.string.FeathOther)));
         items.add(UItem.asShadow(null));
 
-        items.add(UItem.asHeader(getString(R.string.FeathLinks)));
-        items.add(UItem.asButton(ID_LINK_CHANNEL, R.drawable.msg_channel, getString(R.string.FeathLinkChannel), "@Feathgram"));
-        items.add(UItem.asButton(ID_LINK_CHATS, R.drawable.msg_groups, getString(R.string.FeathLinkChats), "@FeathForum"));
-        items.add(UItem.asButton(ID_LINK_TRANSLATION, R.drawable.msg_translate, getString(R.string.FeathLinkTranslation), "Crowdin"));
-        items.add(UItem.asButton(ID_LINK_WEBSITE, R.drawable.msg_language, getString(R.string.FeathLinkWebsite), "feathgram.app"));
+        items.add(UItem.asHeader(FeathConfig.str(R.string.FeathLinks)));
+        items.add(UItem.asButton(ID_LINK_CHANNEL, R.drawable.msg_channel, FeathConfig.str(R.string.FeathLinkChannel), "@Feathgram"));
+        items.add(UItem.asButton(ID_LINK_CHATS, R.drawable.msg_groups, FeathConfig.str(R.string.FeathLinkChats), "@FeathForum"));
+        items.add(UItem.asButton(ID_LINK_TRANSLATION, R.drawable.msg_translate, FeathConfig.str(R.string.FeathLinkTranslation), "Crowdin"));
+        items.add(UItem.asButton(ID_LINK_WEBSITE, R.drawable.msg_language, FeathConfig.str(R.string.FeathLinkWebsite), "feathgram.app"));
         items.add(UItem.asShadow(null));
     }
 
@@ -119,7 +118,7 @@ public class FeathgramSettingsActivity extends UniversalFragment {
     private void showStub() {
         final Activity activity = getParentActivity();
         if (activity != null) {
-            Toast.makeText(activity, getString(R.string.FeathComingSoon), Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, FeathConfig.str(R.string.FeathComingSoon), Toast.LENGTH_SHORT).show();
         }
     }
 

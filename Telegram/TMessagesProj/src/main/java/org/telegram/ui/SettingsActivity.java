@@ -794,7 +794,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(100, 0xFF4B4B4E, 0xFF38383B, R.drawable.feathgram_settings_icon, getString(R.string.FeathSettings)));
+        items.add(SettingCell.Factory.of(100, 0xFF4B4B4E, 0xFF38383B, R.drawable.feathgram_settings_icon, org.telegram.messenger.FeathConfig.str(R.string.FeathSettings)));
         items.add(UItem.asShadow(null));
 
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));

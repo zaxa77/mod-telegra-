@@ -1,7 +1,5 @@
 package org.telegram.ui;
 
-import static org.telegram.messenger.LocaleController.getString;
-
 import android.content.Context;
 import android.view.View;
 
@@ -45,13 +43,13 @@ public class FeathgramGeneralActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return getString(R.string.FeathGeneral);
+        return FeathConfig.str(R.string.FeathGeneral);
     }
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asCheck(ID_SNOW, getString(R.string.FeathSnow)).setChecked(FeathConfig.isSnowEnabled()));
-        items.add(UItem.asShadow(getString(R.string.FeathSnowInfo)));
+        items.add(UItem.asCheck(ID_SNOW, FeathConfig.str(R.string.FeathSnow)).setChecked(FeathConfig.isSnowEnabled()));
+        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathSnowInfo)));
     }
 
     @Override
