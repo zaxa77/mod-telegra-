@@ -133,12 +133,12 @@ jobs:
         run: |
           set -o pipefail
           case "$BUILD_TYPE" in
-            release) TASK=assembleAfatRelease ;;
-            check) TASK=compileAfatDebugJavaWithJavac ;;
-            *) TASK=assembleAfatDebug ;;
+            release) TASK=:TMessagesProj_App:assembleAfatRelease ;;
+            check) TASK=:TMessagesProj:compileDebugJavaWithJavac ;;
+            *) TASK=:TMessagesProj_App:assembleAfatDebug ;;
           esac
           ./gradlew --no-daemon --console=plain --max-workers=4 \
-            ":TMessagesProj_App:$TASK" --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+            "$TASK" --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Show real error
         if: failure()
