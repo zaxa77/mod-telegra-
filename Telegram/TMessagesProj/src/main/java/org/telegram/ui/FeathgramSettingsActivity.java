@@ -96,9 +96,12 @@ public class FeathgramSettingsActivity extends UniversalFragment {
             presentFragment(new FeathgramGeneralActivity());
             return;
         }
+        if (item.id == ID_CHATS) {
+            presentFragment(new FeathgramChatsActivity());
+            return;
+        }
         switch (item.id) {
             case ID_APPEARANCE:
-            case ID_CHATS:
             case ID_PLUGINS:
             case ID_OTHER:
             case ID_LINK_CHANNEL:

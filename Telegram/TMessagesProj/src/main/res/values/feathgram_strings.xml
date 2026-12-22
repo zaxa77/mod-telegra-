@@ -17,4 +17,9 @@
     <string name="FeathComingSoon">Coming soon</string>
     <string name="FeathSnowSize">Snow size</string>
     <string name="FeathSnowAmount">Snow amount</string>
+    <string name="FeathBlackTheme">Fully black theme</string>
+    <string name="FeathBlackThemeInfo">Pure black app and pure black chat wallpaper (dark themes). Incoming messages stay dark gray so they are readable.</string>
+    <string name="FeathFredoka">Fredoka font</string>
+    <string name="FeathFredokaInfo">Rounded Fredoka font for Latin letters and digits. Fredoka has no Cyrillic letters, so Russian text keeps the system font. Restart the app to apply.</string>
+    <string name="FeathRestartNeeded">Restart the app to apply the font</string>
 </resources>

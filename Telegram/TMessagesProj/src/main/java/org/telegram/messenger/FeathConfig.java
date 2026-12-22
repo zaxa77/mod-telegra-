@@ -3,8 +3,10 @@ package org.telegram.messenger;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Typeface;
 
 import androidx.annotation.StringRes;
+import androidx.core.content.res.ResourcesCompat;
 
 import java.util.Locale;
 
@@ -12,11 +14,16 @@ import java.util.Locale;
 public class FeathConfig {
     private static final String PREFS = "feathconfig";
     private static final String KEY_SNOW = "snow";
+    private static final String KEY_BLACK_THEME = "black_theme";
+    private static final String KEY_FREDOKA = "fredoka";
     private static final String KEY_SNOW_SIZE = "snow_size";
     private static final String KEY_SNOW_AMOUNT = "snow_amount";
     public static final int SNOW_DEFAULT = 50;
 
     private static volatile Boolean snowEnabled;
+    private static volatile Boolean blackTheme;
+    private static volatile Boolean fredoka;
+    private static Typeface fredokaRegular, fredokaMedium, fredokaBold;
     private static volatile int snowSize = -1;
     private static volatile int snowAmount = -1;
 
@@ -36,6 +43,93 @@ public class FeathConfig {
     public static void setSnowEnabled(boolean enabled) {
         snowEnabled = enabled;
         prefs().edit().putBoolean(KEY_SNOW, enabled).apply();
+    }
+
+    /** Fully black theme: pure black UI surfaces and pure black chat wallpaper (dark themes only). */
+    public static boolean isBlackThemeEnabled() {
+        Boolean value = blackTheme;
+        if (value == null) {
+            value = prefs().getBoolean(KEY_BLACK_THEME, false);
+            blackTheme = value;
+        }
+        return value;
+    }
+
+    public static void setBlackThemeEnabled(boolean enabled) {
+        blackTheme = enabled;
+        prefs().edit().putBoolean(KEY_BLACK_THEME, enabled).apply();
+    }
+
+    /** Fredoka font. The value is read when the app starts, so changing it needs a restart. */
+    public static boolean isFredokaEnabled() {
+        Boolean value = fredoka;
+        if (value == null) {
+            value = prefs().getBoolean(KEY_FREDOKA, false);
+            fredoka = value;
+        }
+        return value;
+    }
+
+    /** The saved choice (what the switch shows); it becomes active after a restart. */
+    public static boolean isFredokaSelected() {
+        return prefs().getBoolean(KEY_FREDOKA, false);
+    }
+
+    public static void setFredokaEnabled(boolean enabled) {
+        // the value used by this process is kept until restart, so the UI does not end up half-switched
+        prefs().edit().putBoolean(KEY_FREDOKA, enabled).commit();
+    }
+
+    private static Typeface font(int res) {
+        try {
+            return ResourcesCompat.getFont(ApplicationLoader.applicationContext, res);
+        } catch (Throwable ignore) {
+            return null;
+        }
+    }
+
+    public static synchronized Typeface fredokaRegular() {
+        if (fredokaRegular == null) {
+            fredokaRegular = font(R.font.fredoka_regular);
+        }
+        return fredokaRegular;
+    }
+
+    public static synchronized Typeface fredokaMedium() {
+        if (fredokaMedium == null) {
+            fredokaMedium = font(R.font.fredoka_medium);
+        }
+        return fredokaMedium;
+    }
+
+    public static synchronized Typeface fredokaBold() {
+        if (fredokaBold == null) {
+            fredokaBold = font(R.font.fredoka_bold);
+        }
+        return fredokaBold;
+    }
+
+    /**
+     * Fredoka replacement for one of the app's built-in font assets, or null to keep the original
+     * (monospace, Merriweather, number and icon fonts stay as they are).
+     */
+    public static Typeface fredokaFor(String assetPath) {
+        if (assetPath == null || assetPath.contains("rmono") || assetPath.contains("mw_") || assetPath.contains("num") || assetPath.contains("gram")) {
+            return null;
+        }
+        final boolean italic = assetPath.contains("italic");
+        final Typeface base;
+        if (assetPath.contains("extrabold") || assetPath.contains("condensedbold") || assetPath.contains("rbold")) {
+            base = fredokaBold();
+        } else if (assetPath.contains("medium")) {
+            base = fredokaMedium();
+        } else {
+            base = fredokaRegular();
+        }
+        if (base == null) {
+            return null;
+        }
+        return italic ? Typeface.create(base, Typeface.ITALIC) : base;
     }
 
     /** Snow flake size, 1..100 (50 = normal). */

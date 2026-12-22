@@ -5900,6 +5900,7 @@ public class Theme {
         applyCalculatedTableColors(currentColorsNoAccent, colors, currentTheme.isDark());
         applyCalculatedArticleCodeColors(currentColorsNoAccent, colors, currentTheme.isDark());
         shouldDrawGradientIcons = gradientIcons;
+        FeathTheme.apply(colors, currentTheme);
         currentColors = colors;
         if (!messages) {
             boolean async = !(LaunchActivity.getLastFragment() instanceof ChatActivity);
@@ -7566,6 +7567,9 @@ public class Theme {
                 dialogs_nameEncryptedPaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
                 dialogs_nameEncryptedPaint[a].setTypeface(AndroidUtilities.bold());
                 dialogs_messagePaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+                if (org.telegram.messenger.FeathConfig.isFredokaEnabled()) {
+                    dialogs_messagePaint[a].setTypeface(org.telegram.messenger.FeathConfig.fredokaRegular());
+                }
                 dialogs_messagePrintingPaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             }
             dialogs_searchNamePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
@@ -7787,6 +7791,9 @@ public class Theme {
             chat_msgTextPaintOneEmoji.setTextSize(dp(28 + 18));
             chat_msgTextPaintTwoEmoji.setTextSize(dp(24 + 14));
             chat_msgTextPaintThreeEmoji.setTextSize(dp(20 + 10));
+            if (org.telegram.messenger.FeathConfig.isFredokaEnabled()) {
+                chat_msgTextPaint.setTypeface(org.telegram.messenger.FeathConfig.fredokaRegular());
+            }
             chat_msgTextPaint.setTextSize(dp(SharedConfig.fontSize));
             chat_msgGameTextPaint.setTextSize(dp(14));
             chat_msgBotButtonPaint.setTextSize(dp(15));
@@ -9631,6 +9638,9 @@ public class Theme {
     }
 
     public static Drawable getCachedWallpaperNonBlocking() {
+        if (FeathTheme.isActive(currentTheme)) {
+            return FeathTheme.blackWallpaper();
+        }
         if (themedWallpaper != null) {
             return themedWallpaper;
         } else {

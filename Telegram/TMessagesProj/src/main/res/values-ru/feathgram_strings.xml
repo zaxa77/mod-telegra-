@@ -17,4 +17,9 @@
     <string name="FeathComingSoon">Скоро</string>
     <string name="FeathSnowSize">Размер снега</string>
     <string name="FeathSnowAmount">Количество снега</string>
+    <string name="FeathBlackTheme">Полностью чёрная тема</string>
+    <string name="FeathBlackThemeInfo">Чисто чёрное приложение и чисто чёрные обои в чатах (для тёмных тем). Входящие сообщения остаются тёмно-серыми, чтобы их было видно.</string>
+    <string name="FeathFredoka">Шрифт Fredoka</string>
+    <string name="FeathFredokaInfo">Скруглённый шрифт Fredoka для латиницы и цифр. В Fredoka нет кириллицы, поэтому русский текст остаётся системным шрифтом. Чтобы применить, перезапусти приложение.</string>
+    <string name="FeathRestartNeeded">Перезапусти приложение, чтобы применить шрифт</string>
 </resources>
