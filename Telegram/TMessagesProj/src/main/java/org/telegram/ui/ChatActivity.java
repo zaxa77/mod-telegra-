@@ -7142,10 +7142,11 @@ public class ChatActivity extends BaseFragment implements
         });
         glassEngine.addScrolledView(chatListView);
 
-        contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
+        // Feathgram snow is added right before the message list: it falls over the wallpaper, behind the messages
         feathSnowView = new org.telegram.ui.Components.FeathSnowView(context);
         contentView.addView(feathSnowView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+
+        contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);

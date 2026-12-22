@@ -3859,6 +3859,16 @@ public class Theme {
         ThemeInfo applyingTheme = null;
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         try {
+            // Feathgram: start in the black "Night" theme (once; afterwards the user can change it freely)
+            final SharedPreferences feathPrefs = ApplicationLoader.applicationContext.getSharedPreferences("feathconfig", Activity.MODE_PRIVATE);
+            if (!feathPrefs.getBoolean("black_theme_v1", false)) {
+                preferences.edit()
+                        .putString("theme", "Night")
+                        .putString("nighttheme", "Night")
+                        .putInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE)
+                        .commit();
+                feathPrefs.edit().putBoolean("black_theme_v1", true).commit();
+            }
             final ThemeInfo themeDarkBlue = themesDict.get("Dark Blue");
 
             String theme = preferences.getString("theme", null);

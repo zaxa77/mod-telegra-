@@ -16,6 +16,8 @@ import java.util.ArrayList;
 public class FeathgramGeneralActivity extends UniversalFragment {
 
     private static final int ID_SNOW = 1;
+    private static final int ID_SNOW_SIZE = 2;
+    private static final int ID_SNOW_AMOUNT = 3;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -50,6 +52,24 @@ public class FeathgramGeneralActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asCheck(ID_SNOW, FeathConfig.str(R.string.FeathSnow)).setChecked(FeathConfig.isSnowEnabled()));
         items.add(UItem.asShadow(FeathConfig.str(R.string.FeathSnowInfo)));
+        if (FeathConfig.isSnowEnabled()) {
+            items.add(UItem.asHeader(FeathConfig.str(R.string.FeathSnowSize)));
+            items.add(UItem.asIntSlideView(
+                0,
+                1, FeathConfig.getSnowSize(), 100,
+                val -> val + "%",
+                val -> FeathConfig.setSnowSize(val)
+            ));
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asHeader(FeathConfig.str(R.string.FeathSnowAmount)));
+            items.add(UItem.asIntSlideView(
+                0,
+                1, FeathConfig.getSnowAmount(), 100,
+                val -> val + "%",
+                val -> FeathConfig.setSnowAmount(val)
+            ));
+            items.add(UItem.asShadow(null));
+        }
     }
 
     @Override

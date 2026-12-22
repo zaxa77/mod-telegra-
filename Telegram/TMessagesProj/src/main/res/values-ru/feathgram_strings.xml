@@ -15,4 +15,6 @@
     <string name="FeathSnow">Снег</string>
     <string name="FeathSnowInfo">Снегопад только внутри чатов. Эффект лёгкий и ставится на паузу, когда экран не виден или включён режим экономии заряда.</string>
     <string name="FeathComingSoon">Скоро</string>
+    <string name="FeathSnowSize">Размер снега</string>
+    <string name="FeathSnowAmount">Количество снега</string>
 </resources>

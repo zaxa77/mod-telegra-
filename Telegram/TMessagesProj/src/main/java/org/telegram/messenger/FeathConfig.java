@@ -12,8 +12,13 @@ import java.util.Locale;
 public class FeathConfig {
     private static final String PREFS = "feathconfig";
     private static final String KEY_SNOW = "snow";
+    private static final String KEY_SNOW_SIZE = "snow_size";
+    private static final String KEY_SNOW_AMOUNT = "snow_amount";
+    public static final int SNOW_DEFAULT = 50;
 
     private static volatile Boolean snowEnabled;
+    private static volatile int snowSize = -1;
+    private static volatile int snowAmount = -1;
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -31,6 +36,38 @@ public class FeathConfig {
     public static void setSnowEnabled(boolean enabled) {
         snowEnabled = enabled;
         prefs().edit().putBoolean(KEY_SNOW, enabled).apply();
+    }
+
+    /** Snow flake size, 1..100 (50 = normal). */
+    public static int getSnowSize() {
+        int value = snowSize;
+        if (value < 0) {
+            value = prefs().getInt(KEY_SNOW_SIZE, SNOW_DEFAULT);
+            snowSize = value;
+        }
+        return value;
+    }
+
+    public static void setSnowSize(int value) {
+        value = Math.max(1, Math.min(100, value));
+        snowSize = value;
+        prefs().edit().putInt(KEY_SNOW_SIZE, value).apply();
+    }
+
+    /** Amount of flakes, 1..100 (50 = normal). */
+    public static int getSnowAmount() {
+        int value = snowAmount;
+        if (value < 0) {
+            value = prefs().getInt(KEY_SNOW_AMOUNT, SNOW_DEFAULT);
+            snowAmount = value;
+        }
+        return value;
+    }
+
+    public static void setSnowAmount(int value) {
+        value = Math.max(1, Math.min(100, value));
+        snowAmount = value;
+        prefs().edit().putInt(KEY_SNOW_AMOUNT, value).apply();
     }
 
     /**

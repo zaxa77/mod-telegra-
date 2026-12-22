@@ -15,4 +15,6 @@
     <string name="FeathSnow">Snow</string>
     <string name="FeathSnowInfo">Snowfall inside chats only. It is lightweight and is paused when the screen is not visible or battery saver is on.</string>
     <string name="FeathComingSoon">Coming soon</string>
+    <string name="FeathSnowSize">Snow size</string>
+    <string name="FeathSnowAmount">Snow amount</string>
 </resources>
