@@ -479,6 +479,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int actionBarBackgroundColor;
     private TopView topView;
     private long userId;
+
+    private boolean isFeathOwnProfile() {
+        return userId != 0 && userId == getUserConfig().getClientUserId();
+    }
     private long chatId;
     private long topicId;
     public boolean saved;
@@ -5799,6 +5803,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (animatedEmojiDrawable != null && animatedEmojiDrawable.getImageReceiver() != null) {
                     animatedEmojiDrawable.getImageReceiver().startAnimation();
                 }
+                final int feathFrame = org.telegram.messenger.FeathConfig.getAvatarFrame();
+                if (feathFrame > 0 && isFeathOwnProfile() && progressToExpand < 0.5f) {
+                    final int saved = canvas.save();
+                    canvas.scale(bounceScale, bounceScale, getMeasuredWidth() / 2f, getMeasuredHeight() / 2f);
+                    final float fr = Math.min(getMeasuredWidth(), getMeasuredHeight()) / 2f;
+                    org.telegram.ui.Components.FeathNick.drawFrame(canvas, feathFrame, getMeasuredWidth() / 2f, getMeasuredHeight() / 2f, fr);
+                    canvas.restoreToCount(saved);
+                }
             }
         };
         avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -5979,12 +5991,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             @Override
             protected void onDraw(Canvas canvas) {
                 final int wasRightDrawableX = getRightDrawableX();
-                super.onDraw(canvas);
+                if (isFeathOwnProfile() && org.telegram.messenger.FeathConfig.isNickStyled()) {
+                    final boolean animated = org.telegram.ui.Components.FeathNick.drawStyled(canvas, getPaint(), getTextWidth(), currentExpandAnimatorValue, () -> super.onDraw(canvas));
+                    if (animated) {
+                        postInvalidateOnAnimation();
+                    }
+                } else {
+                    super.onDraw(canvas);
+                }
                 if (wasRightDrawableX != getRightDrawableX()) {
                     updateCollectibleHint();
                 }
             }
         };
+        if (isFeathOwnProfile() && org.telegram.messenger.FeathConfig.getNickFont() >= 0) {
+            nameTextView.setTypeface(org.telegram.messenger.FeathConfig.nickTypeface(org.telegram.messenger.FeathConfig.getNickFont()));
+        }
         nameTextView.setTextColor(getThemedColor(Theme.key_profile_title));
         nameTextView.setPadding(0, AndroidUtilities.dp(6), 0, AndroidUtilities.dp(4));
         nameTextView.setTextSizePx(dp(17.5f));

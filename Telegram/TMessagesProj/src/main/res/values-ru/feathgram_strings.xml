@@ -22,4 +22,17 @@
     <string name="FeathFredoka">Шрифт Fredoka</string>
     <string name="FeathFredokaInfo">Скруглённый шрифт Fredoka для латиницы и цифр. В Fredoka нет кириллицы, поэтому русский текст остаётся системным шрифтом. Чтобы применить, перезапусти приложение.</string>
     <string name="FeathRestartNeeded">Перезапусти приложение, чтобы применить шрифт</string>
+    <string name="FeathProfileSettings">Настройка профиля</string>
+    <string name="FeathProfileSection">Профиль</string>
+    <string name="FeathAvatarFrame">Рамка аватара</string>
+    <string name="FeathNickColor">Цвет ника</string>
+    <string name="FeathNickFont">Шрифт ника</string>
+    <string name="FeathNickEffects">Эффекты ника</string>
+    <string name="FeathFxGlow">Сияние</string>
+    <string name="FeathFxOutline">Контур</string>
+    <string name="FeathFxShadow">Тень</string>
+    <string name="FeathFxShimmer">Плавный градиент</string>
+    <string name="FeathPreview">Предпросмотр</string>
+    <string name="FeathOnline">В сети</string>
+    <string name="FeathNickInfo">Стиль применяется к твоему профилю на этом устройстве. Нажми на выбранный цвет или шрифт ещё раз, чтобы сбросить.</string>
 </resources>

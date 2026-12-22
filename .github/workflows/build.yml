@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       build_type:
-        description: "debug = fast to test (package ...beta), release = minified, smooth (package ...web)"
+        description: "check = Java compile only (~10 min, no APK), debug = fast to test (package ...beta), release = minified, smooth (package ...web)"
         type: choice
         options:
           - debug
           - release
+          - check
         default: debug
   push:
     branches: [main]
@@ -131,7 +132,11 @@ jobs:
           BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
         run: |
           set -o pipefail
-          if [ "$BUILD_TYPE" = "release" ]; then TASK=assembleAfatRelease; else TASK=assembleAfatDebug; fi
+          case "$BUILD_TYPE" in
+            release) TASK=assembleAfatRelease ;;
+            check) TASK=compileAfatDebugJavaWithJavac ;;
+            *) TASK=assembleAfatDebug ;;
+          esac
           ./gradlew --no-daemon --console=plain --max-workers=4 \
             ":TMessagesProj_App:$TASK" --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
@@ -151,6 +156,7 @@ jobs:
           path: build.log
 
       - uses: actions/upload-artifact@v4
+        if: inputs.build_type != 'check'
         with:
           name: telegram-mod-${{ inputs.build_type || 'debug' }}-apk
           path: Telegram/TMessagesProj_App/build/outputs/apk/**/*.apk

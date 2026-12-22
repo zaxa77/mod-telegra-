@@ -181,4 +181,80 @@ public class FeathConfig {
         }
         return context.getString(res);
     }
+
+    // ---- profile style: avatar frame, nick color / font / effects ----
+    private static final String KEY_NICK_COLOR = "nick_color";
+    private static final String KEY_NICK_FONT = "nick_font";
+    private static final String KEY_NICK_FX_ON = "nick_fx_on";
+    private static final String KEY_NICK_FX = "nick_fx";
+    private static final String KEY_AVATAR_FRAME = "avatar_frame";
+
+    public static final int[] NICK_FONT_RES = {
+            R.font.fredoka_bold, R.font.nick_inter, R.font.nick_montserrat,
+            R.font.nick_archivo, R.font.nick_rubik, R.font.nick_poppins
+    };
+    public static final String[] NICK_FONT_NAMES = {"Fredoka", "Inter", "Montserrat", "Archivo", "Rubik", "Poppins"};
+    private static final Typeface[] nickTypefaces = new Typeface[NICK_FONT_RES.length];
+
+    /** Index in FeathNick.COLORS, FeathNick.COLOR_GRADIENT for iridescent, or -1 for the default color. */
+    public static int getNickColor() {
+        return prefs().getInt(KEY_NICK_COLOR, -1);
+    }
+
+    public static void setNickColor(int value) {
+        prefs().edit().putInt(KEY_NICK_COLOR, value).apply();
+    }
+
+    /** Index in NICK_FONT_NAMES or -1 for the default font. */
+    public static int getNickFont() {
+        return prefs().getInt(KEY_NICK_FONT, -1);
+    }
+
+    public static void setNickFont(int value) {
+        prefs().edit().putInt(KEY_NICK_FONT, value).apply();
+    }
+
+    public static boolean isNickFxEnabled() {
+        return prefs().getBoolean(KEY_NICK_FX_ON, false);
+    }
+
+    public static void setNickFxEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_NICK_FX_ON, value).apply();
+    }
+
+    /** Bit mask of FeathNick.FX_* flags. */
+    public static int getNickFx() {
+        return prefs().getInt(KEY_NICK_FX, 0);
+    }
+
+    public static void setNickFx(int value) {
+        prefs().edit().putInt(KEY_NICK_FX, value).apply();
+    }
+
+    public static int getAvatarFrame() {
+        return prefs().getInt(KEY_AVATAR_FRAME, 0);
+    }
+
+    public static void setAvatarFrame(int value) {
+        prefs().edit().putInt(KEY_AVATAR_FRAME, value).apply();
+    }
+
+    public static boolean isNickStyled() {
+        return getNickColor() >= 0 || getNickFont() >= 0 || (isNickFxEnabled() && getNickFx() != 0);
+    }
+
+    public static Typeface nickTypeface(int index) {
+        if (index < 0 || index >= NICK_FONT_RES.length) {
+            return null;
+        }
+        Typeface t = nickTypefaces[index];
+        if (t == null) {
+            try {
+                t = ResourcesCompat.getFont(ApplicationLoader.applicationContext, NICK_FONT_RES[index]);
+            } catch (Throwable ignore) {
+            }
+            nickTypefaces[index] = t;
+        }
+        return t;
+    }
 }
