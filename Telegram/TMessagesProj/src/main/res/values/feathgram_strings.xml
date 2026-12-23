@@ -49,4 +49,15 @@
     <string name="FeathCategoryHint">Тема может быть только в одной категории. Темы без категории показываются сверху.</string>
     <string name="FeathCategoryCreate">Создать</string>
     <string name="FeathCategorySave">Сохранить</string>
+    <string name="FeathIconTitle">Иконка приложения</string>
+    <string name="FeathIconInfo">Выбери иконку, она сразу сменится на рабочем столе. Лаунчеру может понадобиться несколько секунд, чтобы её обновить.</string>
+    <string name="FeathIconChanged">Иконка изменена</string>
+    <string name="FeathIconName0">Feathgram</string>
+    <string name="FeathIconName1">Чёрный 3D</string>
+    <string name="FeathIconName2">Сакура</string>
+    <string name="FeathIconName3">Неон</string>
+    <string name="FeathIconName4">Спящий кот</string>
+    <string name="FeathIconName5">Небо</string>
+    <string name="FeathIconName6">Призрак с флагом</string>
+    <string name="FeathIconName7">Пушистик</string>
 </resources>

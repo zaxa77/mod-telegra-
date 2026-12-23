@@ -49,4 +49,15 @@
     <string name="FeathCategoryHint">A topic can be in one category only. Topics without a category are shown on top.</string>
     <string name="FeathCategoryCreate">Create</string>
     <string name="FeathCategorySave">Save</string>
+    <string name="FeathIconTitle">App icon</string>
+    <string name="FeathIconInfo">Pick an icon, it changes on your home screen right away. The launcher may need a few seconds to refresh it.</string>
+    <string name="FeathIconChanged">Icon changed</string>
+    <string name="FeathIconName0">Feathgram</string>
+    <string name="FeathIconName1">Black 3D</string>
+    <string name="FeathIconName2">Sakura</string>
+    <string name="FeathIconName3">Neon</string>
+    <string name="FeathIconName4">Sleeping cat</string>
+    <string name="FeathIconName5">Sky</string>
+    <string name="FeathIconName6">Ghost with a flag</string>
+    <string name="FeathIconName7">Fluffy</string>
 </resources>

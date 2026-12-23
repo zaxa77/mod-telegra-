@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="feathgram_icon_bg">#424244</color>
+    <color name="feath_icon_1_bg">#141318</color>
+    <color name="feath_icon_2_bg">#C5778F</color>
+    <color name="feath_icon_3_bg">#0F090C</color>
+    <color name="feath_icon_4_bg">#EFEFF1</color>
+    <color name="feath_icon_5_bg">#5B8BCF</color>
+    <color name="feath_icon_6_bg">#403D4F</color>
+    <color name="feath_icon_7_bg">#14121A</color>
 </resources>
