@@ -3081,7 +3081,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                 dialogCell.setDialogSelected(selectedTopicForTablet == newId);
                 dialogCell.onReorderStateChanged(reordering, true);
             } else if (holder.getItemViewType() == VIEW_TYPE_FEATH_CATEGORY) {
-                final Item item = getArray().get(position);
+                final TopicsFragment.Item item = getArray().get(position);
                 if (item.category != null) {
                     ((org.telegram.ui.Components.FeathCategoryCell) holder.itemView).set(item.category.id, item.category.name, item.categoryCount, item.category.collapsed);
                 }
