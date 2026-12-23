@@ -28,9 +28,8 @@
         <item name="android:navigationBarColor">#000000</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
         <item name="android:forceDarkAllowed">false</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/feath_splash</item>
-        <item name="android:windowSplashScreenAnimationDuration">600</item>
-        <item name="android:windowSplashScreenBackground">#1F2022</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">#1E1F22</item>
     </style>
 
     <style name="Theme.TMessages" parent="Theme.AppCompat.Light">

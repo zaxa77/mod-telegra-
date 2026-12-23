@@ -469,6 +469,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         frameLayout.setClipToPadding(false);
         frameLayout.setClipChildren(false);
         setContentView(frameLayout);
+        if (savedInstanceState == null && getIntent() != null && Intent.ACTION_MAIN.equals(getIntent().getAction())
+                && org.telegram.ui.Components.FeathSplashView.shouldShow()) {
+            ((ViewGroup) getWindow().getDecorView()).addView(new org.telegram.ui.Components.FeathSplashView(this),
+                    new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
         rootAnimatedInsetsListener = new WindowAnimatedInsetsProvider(frameLayout);
         PipCoordinator.getInstance().onActivityCreate(this, createActivityVisibilityController(false));
 
