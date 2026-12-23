@@ -35,4 +35,18 @@
     <string name="FeathPreview">Preview</string>
     <string name="FeathOnline">online</string>
     <string name="FeathNickInfo">The style is applied to your profile on this device. Tap the selected color or font again to reset it.</string>
+    <string name="FeathCategoriesToggle">Topic categories</string>
+    <string name="FeathCategoriesInfo">Like Discord: in groups with topics a feather icon appears at the top right, where you can create categories and put topics into them. Categories are visible only to you, on this device.</string>
+    <string name="FeathCategoriesTitle">Categories</string>
+    <string name="FeathCategoryNew">Create category</string>
+    <string name="FeathCategoryName">Category name</string>
+    <string name="FeathCategoryList">Categories</string>
+    <string name="FeathCategoryEmpty">No categories yet</string>
+    <string name="FeathCategoryRename">Rename</string>
+    <string name="FeathCategoryDelete">Delete category</string>
+    <string name="FeathCategoryChannels">Topics in this category</string>
+    <string name="FeathCategoryCount">topics: %1$d</string>
+    <string name="FeathCategoryHint">A topic can be in one category only. Topics without a category are shown on top.</string>
+    <string name="FeathCategoryCreate">Create</string>
+    <string name="FeathCategorySave">Save</string>
 </resources>

@@ -257,4 +257,15 @@ public class FeathConfig {
         }
         return t;
     }
+
+    private static final String KEY_CATEGORIES = "topic_categories";
+
+    /** Discord-like categories for forum topics. */
+    public static boolean isCategoriesEnabled() {
+        return prefs().getBoolean(KEY_CATEGORIES, false);
+    }
+
+    public static void setCategoriesEnabled(boolean value) {
+        prefs().edit().putBoolean(KEY_CATEGORIES, value).apply();
+    }
 }

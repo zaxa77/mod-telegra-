@@ -16,6 +16,7 @@ import java.util.ArrayList;
 public class FeathgramGeneralActivity extends UniversalFragment {
 
     private static final int ID_SNOW = 1;
+    private static final int ID_CATEGORIES = 2;
     private static final int ID_SNOW_SIZE = 2;
     private static final int ID_SNOW_AMOUNT = 3;
 
@@ -50,6 +51,8 @@ public class FeathgramGeneralActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asCheck(ID_CATEGORIES, FeathConfig.str(R.string.FeathCategoriesToggle)).setChecked(FeathConfig.isCategoriesEnabled()));
+        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathCategoriesInfo)));
         items.add(UItem.asCheck(ID_SNOW, FeathConfig.str(R.string.FeathSnow)).setChecked(FeathConfig.isSnowEnabled()));
         items.add(UItem.asShadow(FeathConfig.str(R.string.FeathSnowInfo)));
         if (FeathConfig.isSnowEnabled()) {
@@ -74,7 +77,10 @@ public class FeathgramGeneralActivity extends UniversalFragment {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == ID_SNOW) {
+        if (item.id == ID_CATEGORIES) {
+            FeathConfig.setCategoriesEnabled(!FeathConfig.isCategoriesEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_SNOW) {
             FeathConfig.setSnowEnabled(!FeathConfig.isSnowEnabled());
             listView.adapter.update(true);
         }

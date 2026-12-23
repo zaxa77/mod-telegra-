@@ -187,6 +187,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     private final static int VIEW_TYPE_LOADING_CELL = 1;
     private final static int VIEW_TYPE_EMPTY = 2;
     private final static int VIEW_TYPE_TOPIC_CREATE = 3;
+    private final static int VIEW_TYPE_FEATH_CATEGORY = 10;
+    private static final int feath_id = 77;
+    private ActionBarMenuItem feathItem;
 
     private static final int toggle_id = 1;
     private static final int add_member_id = 2;
@@ -615,6 +618,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                 }
                 TLRPC.TL_forumTopic topic;
                 switch (id) {
+                    case feath_id:
+                        presentFragment(new FeathgramCategoriesActivity(chatId));
+                        break;
                     case toggle_id:
                         getMessagesController().getTopicsController().toggleViewForumAsMessages(chatId, true);
                         finishDialogRightSlidingPreviewOnTransitionEnd = true;
@@ -832,6 +838,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             ThemeBind.hintTextColor(editText, Theme.key_player_time, getResourceProvider());
             ThemeBind.cursorColor(editText, Theme.key_chat_messagePanelCursor, getResourceProvider());
         }
+        feathItem = menu.addItem(feath_id, R.drawable.feathgram_bar_icon);
+        feathItem.setContentDescription(org.telegram.messenger.FeathConfig.str(R.string.FeathCategoriesTitle));
+        feathItem.setVisibility(feathCategoriesActive() ? View.VISIBLE : View.GONE);
         other = menu.addItem(0, R.drawable.ic_ab_other, themeDelegate);
         other.setContentDescription(getString(R.string.AccDescrMoreOptions));
         other.addSubItem(toggle_id, R.drawable.msg_discussion, getString(R.string.TopicViewAsMessages));
@@ -978,6 +987,11 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             if (getParentLayout() == null || getParentLayout().isInPreviewMode()) {
                 return;
             }
+            if (view instanceof org.telegram.ui.Components.FeathCategoryCell) {
+                org.telegram.messenger.FeathCategories.toggleCollapsed(currentAccount, chatId, ((org.telegram.ui.Components.FeathCategoryCell) view).categoryId);
+                updateTopicsList(true, false);
+                return;
+            }
             final TLRPC.TL_forumTopic topic;
             if (view instanceof TopicDialogCell) {
                 topic = ((TopicDialogCell) view).forumTopic;
@@ -1018,6 +1032,10 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         recyclerListView.setOnItemLongClickListener((view, position, x, y) -> {
             if (openedForSelect || getParentLayout() == null || getParentLayout().isInPreviewMode()) {
                 return false;
+            }
+            if (view instanceof org.telegram.ui.Components.FeathCategoryCell) {
+                presentFragment(new FeathgramCategoryEditActivity(chatId, ((org.telegram.ui.Components.FeathCategoryCell) view).categoryId));
+                return true;
             }
             if (!actionBar.isActionModeShowed() && !AndroidUtilities.isTablet() && view instanceof TopicDialogCell) {
                 TopicDialogCell cell = (TopicDialogCell) view;
@@ -2730,6 +2748,10 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
         }
     }
 
+    private boolean feathCategoriesActive() {
+        return org.telegram.messenger.FeathConfig.isCategoriesEnabled() && !openedForSelect && !getMessagesController().isMonoForum(-chatId);
+    }
+
     private void updateTopicsList(boolean animated, boolean enalbeEnterAnimation) {
         if (!animated && updateAnimated) {
             animated = true;
@@ -2744,11 +2766,44 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             if (UserObject.isBotForum(currentAccount, -chatId) && openedForForward) {
                 forumTopics.add(new Item(VIEW_TYPE_TOPIC_CREATE, null));
             }
-            for (int i = 0; i < topics.size(); i++) {
-                if (excludeTopics != null && excludeTopics.contains(topics.get(i).id)) {
-                    continue;
+            if (feathCategoriesActive()) {
+                final ArrayList<TLRPC.TL_forumTopic> visible = new ArrayList<>();
+                for (int i = 0; i < topics.size(); i++) {
+                    if (excludeTopics != null && excludeTopics.contains(topics.get(i).id)) {
+                        continue;
+                    }
+                    visible.add(topics.get(i));
                 }
-                forumTopics.add(new Item(VIEW_TYPE_TOPIC, topics.get(i)));
+                final ArrayList<org.telegram.messenger.FeathCategories.Category> categories = org.telegram.messenger.FeathCategories.get(currentAccount, chatId);
+                final HashSet<Integer> categorized = new HashSet<>();
+                for (org.telegram.messenger.FeathCategories.Category c : categories) {
+                    categorized.addAll(c.topics);
+                }
+                for (TLRPC.TL_forumTopic t : visible) {
+                    if (!categorized.contains(t.id)) {
+                        forumTopics.add(new Item(VIEW_TYPE_TOPIC, t));
+                    }
+                }
+                for (org.telegram.messenger.FeathCategories.Category c : categories) {
+                    final Item header = new Item(VIEW_TYPE_FEATH_CATEGORY, null);
+                    header.category = c;
+                    forumTopics.add(header);
+                    for (TLRPC.TL_forumTopic t : visible) {
+                        if (c.topics.contains(t.id)) {
+                            header.categoryCount++;
+                            if (!c.collapsed) {
+                                forumTopics.add(new Item(VIEW_TYPE_TOPIC, t));
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (int i = 0; i < topics.size(); i++) {
+                    if (excludeTopics != null && excludeTopics.contains(topics.get(i).id)) {
+                        continue;
+                    }
+                    forumTopics.add(new Item(VIEW_TYPE_TOPIC, topics.get(i)));
+                }
             }
             if (!forumTopics.isEmpty() && !topicsController.endIsReached(chatId) && canShowProgress) {
                 forumTopics.add(new Item(VIEW_TYPE_LOADING_CELL, null));
@@ -2932,6 +2987,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                 dialogCell.inPreviewMode = inPreviewMode;
                 dialogCell.setArchivedPullAnimation(pullForegroundDrawable);
                 return new RecyclerListView.Holder(dialogCell);
+            } else if (viewType == VIEW_TYPE_FEATH_CATEGORY) {
+                return new RecyclerListView.Holder(new org.telegram.ui.Components.FeathCategoryCell(parent.getContext()));
             } else if (viewType == VIEW_TYPE_EMPTY) {
                 return new RecyclerListView.Holder(emptyView = new View(getContext()) {
                     HashMap<String, Boolean> precalcEllipsized = new HashMap<>();
@@ -3023,6 +3080,11 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
                 dialogCell.setChecked(selectedTopics.contains(newId), animated);
                 dialogCell.setDialogSelected(selectedTopicForTablet == newId);
                 dialogCell.onReorderStateChanged(reordering, true);
+            } else if (holder.getItemViewType() == VIEW_TYPE_FEATH_CATEGORY) {
+                final Item item = getArray().get(position);
+                if (item.category != null) {
+                    ((org.telegram.ui.Components.FeathCategoryCell) holder.itemView).set(item.category.id, item.category.name, item.categoryCount, item.category.collapsed);
+                }
             } else if (holder.getItemViewType() == VIEW_TYPE_TOPIC_CREATE) {
                 TopicDialogCell dialogCell = (TopicDialogCell) holder.itemView;
                 dialogCell.setCurrentDialogId(-chatId);
@@ -3038,7 +3100,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return holder.getItemViewType() == VIEW_TYPE_TOPIC || holder.getItemViewType() == VIEW_TYPE_TOPIC_CREATE;
+            return holder.getItemViewType() == VIEW_TYPE_TOPIC || holder.getItemViewType() == VIEW_TYPE_TOPIC_CREATE || holder.getItemViewType() == VIEW_TYPE_FEATH_CATEGORY;
         }
 
         public void swapElements(int from, int to) {
@@ -3877,6 +3939,12 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     @Override
     public void onResume() {
         super.onResume();
+        if (feathItem != null) {
+            feathItem.setVisibility(feathCategoriesActive() ? View.VISIBLE : View.GONE);
+        }
+        if (adapter != null && recyclerListView != null) {
+            updateTopicsList(false, false);
+        }
         getMessagesController().getTopicsController().onTopicFragmentResume(chatId);
         animatedUpdateEnabled = false;
         AndroidUtilities.updateVisibleRows(recyclerListView);
@@ -4056,6 +4124,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     private class Item extends AdapterWithDiffUtils.Item {
 
         TLRPC.TL_forumTopic topic;
+        org.telegram.messenger.FeathCategories.Category category;
+        int categoryCount;
 
         public Item(int viewType, TLRPC.TL_forumTopic topic) {
             super(viewType, true);
@@ -4069,6 +4139,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
             Item item = (Item) o;
             if (viewType == item.viewType && viewType == VIEW_TYPE_TOPIC) {
                 return topic.id == item.topic.id;
+            }
+            if (viewType == item.viewType && viewType == VIEW_TYPE_FEATH_CATEGORY) {
+                return category != null && item.category != null && category.id == item.category.id;
             }
             return false;
 

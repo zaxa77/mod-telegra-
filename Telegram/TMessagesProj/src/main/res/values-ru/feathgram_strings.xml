@@ -35,4 +35,18 @@
     <string name="FeathPreview">Предпросмотр</string>
     <string name="FeathOnline">В сети</string>
     <string name="FeathNickInfo">Стиль применяется к твоему профилю на этом устройстве. Нажми на выбранный цвет или шрифт ещё раз, чтобы сбросить.</string>
+    <string name="FeathCategoriesToggle">Категории тем</string>
+    <string name="FeathCategoriesInfo">Как в Discord: в группах с темами справа вверху появляется значок пера, где можно создавать категории и раскладывать по ним темы. Категории видны только тебе, на этом устройстве.</string>
+    <string name="FeathCategoriesTitle">Категории</string>
+    <string name="FeathCategoryNew">Создать категорию</string>
+    <string name="FeathCategoryName">Название категории</string>
+    <string name="FeathCategoryList">Категории</string>
+    <string name="FeathCategoryEmpty">Пока нет ни одной категории</string>
+    <string name="FeathCategoryRename">Переименовать</string>
+    <string name="FeathCategoryDelete">Удалить категорию</string>
+    <string name="FeathCategoryChannels">Темы в категории</string>
+    <string name="FeathCategoryCount">тем: %1$d</string>
+    <string name="FeathCategoryHint">Тема может быть только в одной категории. Темы без категории показываются сверху.</string>
+    <string name="FeathCategoryCreate">Создать</string>
+    <string name="FeathCategorySave">Сохранить</string>
 </resources>
