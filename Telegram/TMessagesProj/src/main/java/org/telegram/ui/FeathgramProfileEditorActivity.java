@@ -31,7 +31,7 @@ import java.util.ArrayList;
 public class FeathgramProfileEditorActivity extends UniversalFragment {
 
     private static final int ID_FX_TOGGLE = 1;
-    private static final int FRAME_COUNT = 6;
+    private static final int FRAME_COUNT = FeathNick.FRAME_COUNT;
 
     private PreviewView previewView;
     private HorizontalScrollView frameScroll, colorScroll, fontScroll, fxScroll;
@@ -195,7 +195,7 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
             final float r = AndroidUtilities.dp(34);
             final float cx = AndroidUtilities.dp(24) + r;
             canvas.drawCircle(cx, cy, r, avatarPaint);
-            FeathNick.drawFrame(canvas, FeathConfig.getAvatarFrame(), cx, cy, r);
+            FeathNick.drawFrame(canvas, FeathConfig.getAvatarFrame(), cx, cy, r, 1f);
 
             final int font = FeathConfig.getNickFont();
             nickPaint.setTypeface(font >= 0 ? FeathConfig.nickTypeface(font) : AndroidUtilities.bold());
@@ -308,7 +308,7 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(0xFF5E5E63);
                     canvas.drawCircle(w / 2f, h / 2f, r, paint);
-                    FeathNick.drawFrame(canvas, value, w / 2f, h / 2f, r);
+                    FeathNick.drawFrame(canvas, value, w / 2f, h / 2f, r, 1f);
                     break;
                 }
                 case COLOR: {

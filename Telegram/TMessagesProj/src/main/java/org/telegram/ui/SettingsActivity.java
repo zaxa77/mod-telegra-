@@ -440,9 +440,29 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         cameraButton.setPivotY(0);
         contentView.addView(cameraButton, contentView.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.TOP));
 
-        titleView = new TextView(context);
+        final org.telegram.ui.Components.FeathFrameView feathFrameView = new org.telegram.ui.Components.FeathFrameView(context, avatarContainer, avatarContainer, () -> 1f);
+        contentView.addView(feathFrameView, contentView.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+
+        titleView = new TextView(context) {
+            @Override
+            protected void onDraw(Canvas canvas) {
+                if (!org.telegram.messenger.FeathConfig.isNickStyled() || getLayout() == null) {
+                    super.onDraw(canvas);
+                    return;
+                }
+                final android.text.Layout layout = getLayout();
+                getPaint().setColor(getCurrentTextColor());
+                canvas.save();
+                canvas.translate(getCompoundPaddingLeft(), getTotalPaddingTop());
+                final boolean animated = org.telegram.ui.Components.FeathNick.drawStyled(canvas, getPaint(), layout.getLineWidth(0), 0f, () -> layout.draw(canvas));
+                canvas.restore();
+                if (animated) {
+                    postInvalidateOnAnimation();
+                }
+            }
+        };
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
-        titleView.setTypeface(AndroidUtilities.bold());
+        titleView.setTypeface(feathNickTypeface());
         titleView.setGravity(Gravity.CENTER);
         titleView.setSingleLine();
         titleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -605,9 +625,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
     }
 
+    private static android.graphics.Typeface feathNickTypeface() {
+        final int font = org.telegram.messenger.FeathConfig.getNickFont();
+        return font >= 0 ? org.telegram.messenger.FeathConfig.nickTypeface(font) : AndroidUtilities.bold();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        if (titleView != null) {
+            titleView.setTypeface(feathNickTypeface());
+            titleView.invalidate();
+        }
         if (listView.adapter != null) {
             listView.adapter.update(false);
         }

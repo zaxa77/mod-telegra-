@@ -1,10 +1,15 @@
 package org.telegram.ui.Components;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
@@ -14,7 +19,9 @@ import android.os.SystemClock;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FeathConfig;
+import org.telegram.messenger.R;
 
 /** Drawing helpers for the Feathgram profile style: nick color / effects and avatar frames. */
 public class FeathNick {
@@ -35,15 +42,8 @@ public class FeathNick {
 
     private static final Matrix matrix = new Matrix();
     private static final RectF rect = new RectF();
-    private static final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-    private static int accentColor() {
-        final int idx = FeathConfig.getNickColor();
-        if (idx >= 0 && idx < COLORS.length) {
-            return COLORS[idx];
-        }
-        return 0xFFB57CFF;
-    }
+    private static final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static final Paint tintPaint = new Paint();
 
     /**
      * Draws text through {@code draw} with the nick style applied to {@code paint}.
@@ -124,95 +124,48 @@ public class FeathNick {
         return shimmer;
     }
 
+    public static final int FRAME_COUNT = 6; // none + 5
+
+    private static final int[] FRAME_RES = {
+            R.drawable.feath_frame_1, R.drawable.feath_frame_2, R.drawable.feath_frame_3,
+            R.drawable.feath_frame_4, R.drawable.feath_frame_5
+    };
+    /** Half of the picture's side relative to the avatar radius it is drawn around. */
+    private static final float[] FRAME_SCALE = {1.309f, 1.14f, 1.107f, 1.137f, 1.124f};
+    private static final Bitmap[] frames = new Bitmap[FRAME_RES.length];
+    private static final int DEFAULT_FRAME_COLOR = 0xFFCDCDE0;
+
     /**
-     * Draws an avatar frame inside the circle with center (cx, cy) and outer radius r.
-     * Types: 0 none, 1 ring, 2 double ring, 3 laurel, 4 flowers, 5 clover badge.
+     * Draws the frame around an avatar with center (cx, cy) and radius r; the frame sticks out of the circle.
      */
-    public static void drawFrame(Canvas canvas, int type, float cx, float cy, float r) {
-        if (type <= 0) {
+    public static void drawFrame(Canvas canvas, int type, float cx, float cy, float r, float alpha) {
+        if (type <= 0 || type > FRAME_RES.length || alpha <= 0f) {
             return;
         }
+        final int i = type - 1;
+        if (frames[i] == null) {
+            frames[i] = BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), FRAME_RES[i]);
+            if (frames[i] == null) {
+                return;
+            }
+        }
+        final float half = r * FRAME_SCALE[i];
+        rect.set(cx - half, cy - half, cx + half, cy + half);
         final int colorIdx = FeathConfig.getNickColor();
-        final int color = colorIdx >= 0 && colorIdx < COLORS.length ? COLORS[colorIdx] : 0xFFFFFFFF;
-        final boolean rainbow = colorIdx == COLOR_GRADIENT;
-        framePaint.setShader(null);
-        framePaint.setStyle(Paint.Style.STROKE);
-        framePaint.setColor(color);
-        if (rainbow) {
-            final SweepGradient sweep = new SweepGradient(cx, cy, RAINBOW, null);
-            framePaint.setShader(sweep);
+        final int a = (int) (255 * Math.min(1f, alpha));
+        framePaint.setAlpha(a);
+        if (colorIdx == COLOR_GRADIENT) {
+            framePaint.setColorFilter(null);
+            final int save = canvas.saveLayer(rect, null);
+            canvas.drawBitmap(frames[i], null, rect, framePaint);
+            tintPaint.setShader(new SweepGradient(cx, cy, RAINBOW, null));
+            tintPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
+            canvas.drawRect(rect, tintPaint);
+            canvas.restoreToCount(save);
+        } else {
+            final int color = colorIdx >= 0 && colorIdx < COLORS.length ? COLORS[colorIdx] : DEFAULT_FRAME_COLOR;
+            framePaint.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY));
+            canvas.drawBitmap(frames[i], null, rect, framePaint);
         }
-        final float unit = r / 32f; // geometry is designed for a 32 unit radius
-
-        switch (type) {
-            case 1: {
-                framePaint.setStrokeWidth(3f * unit);
-                canvas.drawCircle(cx, cy, r - 1.5f * unit, framePaint);
-                break;
-            }
-            case 2: {
-                framePaint.setStrokeWidth(2f * unit);
-                canvas.drawCircle(cx, cy, r - 1f * unit, framePaint);
-                canvas.drawCircle(cx, cy, r - 6f * unit, framePaint);
-                break;
-            }
-            case 3: {
-                framePaint.setStrokeWidth(1.5f * unit);
-                canvas.drawCircle(cx, cy, r - 0.75f * unit, framePaint);
-                framePaint.setStyle(Paint.Style.FILL);
-                // leaves climb both sides from the bottom
-                for (int side = -1; side <= 1; side += 2) {
-                    for (int i = 0; i < 7; i++) {
-                        final double a = Math.toRadians(90 + side * (14 + i * 20));
-                        final float lx = cx + (float) Math.cos(a) * (r - 5f * unit);
-                        final float ly = cy + (float) Math.sin(a) * (r - 5f * unit);
-                        canvas.save();
-                        canvas.rotate((float) Math.toDegrees(a) + 90 + side * 35, lx, ly);
-                        rect.set(lx - 2.6f * unit, ly - 5.5f * unit, lx + 2.6f * unit, ly + 5.5f * unit);
-                        canvas.drawOval(rect, framePaint);
-                        canvas.restore();
-                    }
-                }
-                break;
-            }
-            case 4: {
-                framePaint.setStrokeWidth(1.2f * unit);
-                canvas.drawCircle(cx, cy, r - 0.6f * unit, framePaint);
-                framePaint.setStyle(Paint.Style.FILL);
-                final int n = 12;
-                for (int i = 0; i < n; i++) {
-                    final double a = Math.PI * 2 * i / n;
-                    final float fx = cx + (float) Math.cos(a) * (r - 4.2f * unit);
-                    final float fy = cy + (float) Math.sin(a) * (r - 4.2f * unit);
-                    for (int p = 0; p < 5; p++) {
-                        final double pa = a + Math.PI * 2 * p / 5;
-                        canvas.drawCircle(fx + (float) Math.cos(pa) * 1.7f * unit, fy + (float) Math.sin(pa) * 1.7f * unit, 1.5f * unit, framePaint);
-                    }
-                }
-                break;
-            }
-            case 5: {
-                framePaint.setStrokeWidth(3f * unit);
-                canvas.drawCircle(cx, cy, r - 1.5f * unit, framePaint);
-                // clover badge in the bottom right corner
-                final double a = Math.toRadians(45);
-                final float bx = cx + (float) Math.cos(a) * (r - 4f * unit);
-                final float by = cy + (float) Math.sin(a) * (r - 4f * unit);
-                framePaint.setShader(null);
-                framePaint.setStyle(Paint.Style.FILL);
-                framePaint.setColor(0xFF1C1C1E);
-                canvas.drawCircle(bx, by, 8f * unit, framePaint);
-                framePaint.setColor(0xFF4CD964);
-                for (int p = 0; p < 4; p++) {
-                    final double pa = Math.PI / 2 * p + Math.PI / 4;
-                    canvas.drawCircle(bx + (float) Math.cos(pa) * 3f * unit, by + (float) Math.sin(pa) * 3f * unit, 2.8f * unit, framePaint);
-                }
-                framePaint.setStyle(Paint.Style.STROKE);
-                framePaint.setStrokeWidth(1.2f * unit);
-                canvas.drawLine(bx, by, bx + 2.5f * unit, by + 6f * unit, framePaint);
-                break;
-            }
-        }
-        framePaint.setShader(null);
     }
 }

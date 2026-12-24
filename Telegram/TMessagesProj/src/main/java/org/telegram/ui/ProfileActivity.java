@@ -480,6 +480,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private TopView topView;
     private long userId;
 
+    private View feathFrameView;
+
+    /** The style may have been changed in the editor while this screen was kept around. */
+    private void applyFeathStyle() {
+        if (!isFeathOwnProfile() || nameTextView == null) {
+            return;
+        }
+        final int font = org.telegram.messenger.FeathConfig.getNickFont();
+        nameTextView.setTypeface(font >= 0 ? org.telegram.messenger.FeathConfig.nickTypeface(font) : AndroidUtilities.bold());
+        nameTextView.invalidate();
+        if (feathFrameView != null) {
+            feathFrameView.invalidate();
+        }
+    }
+
     private boolean isFeathOwnProfile() {
         return userId != 0 && userId == getUserConfig().getClientUserId();
     }
@@ -5803,14 +5818,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (animatedEmojiDrawable != null && animatedEmojiDrawable.getImageReceiver() != null) {
                     animatedEmojiDrawable.getImageReceiver().startAnimation();
                 }
-                final int feathFrame = org.telegram.messenger.FeathConfig.getAvatarFrame();
-                if (feathFrame > 0 && isFeathOwnProfile() && progressToExpand < 0.5f) {
-                    final int saved = canvas.save();
-                    canvas.scale(bounceScale, bounceScale, getMeasuredWidth() / 2f, getMeasuredHeight() / 2f);
-                    final float fr = Math.min(getMeasuredWidth(), getMeasuredHeight()) / 2f;
-                    org.telegram.ui.Components.FeathNick.drawFrame(canvas, feathFrame, getMeasuredWidth() / 2f, getMeasuredHeight() / 2f, fr);
-                    canvas.restoreToCount(saved);
-                }
             }
         };
         avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -5819,6 +5826,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         avatarImage.setPivotX(0);
         avatarImage.setPivotY(0);
         avatarContainer.addView(avatarImage, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        feathFrameView = null;
+        if (isFeathOwnProfile()) {
+            feathFrameView = new org.telegram.ui.Components.FeathFrameView(context, avatarContainer, avatarImage, () ->
+                    avatarImage == null ? 0f : avatarImage.getRoundRadiusForExpand() / (float) Math.max(1, getSmallAvatarRoundRadius()));
+            avatarContainer2.addView(feathFrameView, avatarContainer2.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }
         avatarImage.setOnClickListener(v -> {
             if (avatarBig != null) {
                 return;
@@ -5992,7 +6005,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             protected void onDraw(Canvas canvas) {
                 final int wasRightDrawableX = getRightDrawableX();
                 if (isFeathOwnProfile() && org.telegram.messenger.FeathConfig.isNickStyled()) {
-                    final boolean animated = org.telegram.ui.Components.FeathNick.drawStyled(canvas, getPaint(), getTextWidth(), currentExpandAnimatorValue, () -> super.onDraw(canvas));
+                    final boolean animated = org.telegram.ui.Components.FeathNick.drawStyled(canvas, getPaint(), getTextWidth(), 0f, () -> super.onDraw(canvas));
                     if (animated) {
                         postInvalidateOnAnimation();
                     }
@@ -10452,6 +10465,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        applyFeathStyle();
         if (sharedMediaLayout != null) {
             sharedMediaLayout.onResume();
         }
