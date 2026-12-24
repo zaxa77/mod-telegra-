@@ -4810,6 +4810,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             canvas.scale(scale, scale, avatarImage.getCenterX(), avatarImage.getCenterY());
         }
 
+        final int feathShape = org.telegram.messenger.FeathConfig.isMaterialUi() ? (int) Math.abs(currentDialogId % org.telegram.messenger.FeathShapes.count()) : -1;
+        avatarImage.setFeathShape(feathShape);
+        avatarDrawable.feathShape = feathShape;
+
         if (drawAvatar && (!(isTopic && forumTopic != null && forumTopic.id == 1) || archivedChatsDrawable == null || !archivedChatsDrawable.isDraw())) {
             if (drawMonoforumAvatar) {
                 if (bubbleClip == null) {

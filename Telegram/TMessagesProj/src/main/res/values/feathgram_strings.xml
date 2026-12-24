@@ -66,4 +66,10 @@
     <string name="FeathBackgroundInfo">Фон и новое расположение видны только тебе, на этом устройстве.</string>
     <string name="FeathStars">Падающие звёзды</string>
     <string name="FeathStarsInfo">Медленные падающие звёзды внутри чатов, за сообщениями. Эффект лёгкий и ставится на паузу, когда чат не виден или включён режим экономии заряда.</string>
+    <string name="FeathAnimations">Анимации</string>
+    <string name="FeathInterface">Интерфейс</string>
+    <string name="FeathInterfaceInfo">Анимации переходов применяются сразу. Интерфейс меняется после перезапуска приложения.</string>
+    <string name="FeathAnimSpring">Плавная пружина</string>
+    <string name="FeathAnimFade">Мягкое затухание</string>
+    <string name="FeathUiDefault">Обычный</string>
 </resources>

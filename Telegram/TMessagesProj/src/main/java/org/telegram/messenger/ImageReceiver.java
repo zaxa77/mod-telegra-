@@ -332,6 +332,22 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private final RectF roundRect = new RectF();
     private final Matrix shaderMatrix = new Matrix();
     private final Path roundPath = new Path();
+
+    /** Feathgram: index of a FeathShapes shape used instead of the circle, or -1. */
+    private int feathShape = -1;
+
+    public void setFeathShape(int shape) {
+        feathShape = shape;
+    }
+
+    private void feathDrawRound(Canvas canvas) {
+        // only circles are reshaped: forum and other squircle avatars keep their corners
+        if (feathShape >= 0 && roundRadius[0] * 2 >= roundRect.width() * 0.9f && Thread.currentThread() == android.os.Looper.getMainLooper().getThread()) {
+            canvas.drawPath(FeathShapes.path(feathShape, roundRect), roundPaint);
+        } else {
+            canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+        }
+    }
     private static final float[] radii = new float[8];
     private float overrideAlpha = 1.0f;
     private int isPressed;
@@ -1410,7 +1426,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                     if (roundRadius[0] == 0) {
                                         canvas.drawRect(roundRect, roundPaint);
                                     } else {
-                                        canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+                                        feathDrawRound(canvas);
                                     }
                                 }
                             } catch (Exception e) {
@@ -1526,7 +1542,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                             canvas.drawRect(roundRect, roundPaint);
                                         }
                                     } else {
-                                        canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+                                        feathDrawRound(canvas);
                                     }
                                 }
                             } catch (Exception e) {

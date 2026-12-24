@@ -1922,6 +1922,39 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         containerViewBack.setVisibility(View.INVISIBLE);
     }
 
+    /** Feathgram transitions. Only alpha, scale and translation: cheap for the GPU. */
+    private void feathTransition(int style, boolean open, float t) {
+        final float width = containerView.getMeasuredWidth();
+        // the page that moves on top, and the one under it
+        final View top = open ? containerView : containerViewBack;
+        final View under = open ? containerViewBack : containerView;
+        float p;
+        if (style == org.telegram.messenger.FeathConfig.ANIM_SPRING) {
+            // a critically damped spring: quick start, long soft landing, no bounce
+            p = (float) ((1 - (1 + 9 * t) * Math.exp(-9 * t)) / (1 - 10 * Math.exp(-9)));
+        } else if (style == org.telegram.messenger.FeathConfig.ANIM_MATERIAL) {
+            p = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(t);
+        } else {
+            p = CubicBezierInterpolator.EASE_BOTH.getInterpolation(t);
+        }
+        p = MathUtils.clamp(p, 0, 1);
+        final float shown = open ? p : 1f - p;
+        if (style == org.telegram.messenger.FeathConfig.ANIM_SPRING) {
+            top.setAlpha(1f);
+            top.setTranslationX(width * (1f - shown));
+            under.setTranslationX(-width * 0.25f * shown);
+        } else if (style == org.telegram.messenger.FeathConfig.ANIM_MATERIAL) {
+            top.setAlpha(MathUtils.clamp(shown * 2f, 0, 1));
+            top.setTranslationX(dp(96) * (1f - shown));
+            under.setScaleX(1f - 0.05f * shown);
+            under.setScaleY(1f - 0.05f * shown);
+        } else {
+            top.setAlpha(shown);
+            top.setScaleX(0.94f + 0.06f * shown);
+            top.setScaleY(0.94f + 0.06f * shown);
+        }
+    }
+
     private void startLayoutAnimation(final boolean open, final boolean first, final boolean preview) {
         if (first) {
             animationProgress = 0.0f;
@@ -1946,6 +1979,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 }
                 lastFrameTime = newTime;
                 float duration = preview && open ? 190.0f : 150.0f;
+                final int feathAnim = preview ? 0 : org.telegram.messenger.FeathConfig.getTransition();
+                if (feathAnim == org.telegram.messenger.FeathConfig.ANIM_MATERIAL) {
+                    duration = 320.0f;
+                } else if (feathAnim == org.telegram.messenger.FeathConfig.ANIM_SPRING) {
+                    duration = 420.0f;
+                } else if (feathAnim == org.telegram.messenger.FeathConfig.ANIM_FADE) {
+                    duration = 260.0f;
+                }
                 animationProgress += dt / duration;
                 if (animationProgress > 1.0f) {
                     animationProgress = 1.0f;
@@ -1990,7 +2031,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 } else {
                     interpolated = decelerateInterpolator.getInterpolation(animationProgress);
                 }
-                if (open) {
+                if (feathAnim != 0) {
+                    feathTransition(feathAnim, open, animationProgress);
+                } else if (open) {
                     float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
                     containerView.setAlpha(clampedInterpolated);
                     if (preview) {
@@ -2028,6 +2071,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 if (animationProgress < 1) {
                     startLayoutAnimation(open, false, preview);
                 } else {
+                    if (feathAnim != 0) {
+                        containerView.setTranslationX(0);
+                        containerViewBack.setTranslationX(0);
+                    }
                     onAnimationEndCheck(false);
                 }
             }

@@ -3,8 +3,10 @@ package org.telegram.ui.ActionBar;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.SparseIntArray;
 
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FeathConfig;
 
 /**
@@ -33,8 +35,26 @@ public class FeathTheme {
         return wallpaper;
     }
 
+    /** Material 3 Expressive interface: the accent follows the system wallpaper (Android 12+). */
+    private static void applyMaterialYou(SparseIntArray colors) {
+        if (!FeathConfig.isMaterialUi() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        final int accent = ApplicationLoader.applicationContext.getColor(android.R.color.system_accent1_500);
+        final int[] keys = {
+                Theme.key_windowBackgroundWhiteBlueText, Theme.key_windowBackgroundWhiteBlueHeader,
+                Theme.key_switchTrackChecked, Theme.key_chats_actionBackground, Theme.key_chats_unreadCounter,
+                Theme.key_featuredStickers_addButton, Theme.key_chat_messagePanelSend,
+                Theme.key_radioBackgroundChecked
+        };
+        for (int key : keys) {
+            colors.put(key, accent);
+        }
+    }
+
     /** Called on a not yet published color table. */
     public static void apply(SparseIntArray colors, Theme.ThemeInfo theme) {
+        applyMaterialYou(colors);
         if (!isActive(theme)) {
             return;
         }

@@ -62,6 +62,8 @@ public class AvatarDrawable extends Drawable {
     private float scaleSize = 1f;
     private StringBuilder stringBuilder = new StringBuilder(5);
     private int roundRadius = -1;
+    /** Feathgram: index of a FeathShapes shape used instead of the circle, or -1. */
+    public int feathShape = -1;
 
     private int gradientTop, gradientBottom;
     private int gradientColor1, gradientColor2;
@@ -647,7 +649,10 @@ public class AvatarDrawable extends Drawable {
                 canvas.save();
                 canvas.rotate(-45, size / 2.0f, size / 2.0f);
             }
-            if (roundRadius > 0) {
+            if (feathShape >= 0 && (roundRadius <= 0 || roundRadius * 2 >= size * 0.9f)) {
+                AndroidUtilities.rectTmp.set(0, 0, size, size);
+                canvas.drawPath(org.telegram.messenger.FeathShapes.path(feathShape, AndroidUtilities.rectTmp), backgroundPaint);
+            } else if (roundRadius > 0) {
                 AndroidUtilities.rectTmp.set(0, 0, size, size);
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);
             } else {

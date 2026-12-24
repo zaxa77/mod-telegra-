@@ -66,4 +66,10 @@
     <string name="FeathBackgroundInfo">The background and layout are visible only to you, on this device.</string>
     <string name="FeathStars">Falling stars</string>
     <string name="FeathStarsInfo">Slow falling stars inside chats, behind the messages. Lightweight, paused when the chat is not visible or battery saver is on.</string>
+    <string name="FeathAnimations">Animations</string>
+    <string name="FeathInterface">Interface</string>
+    <string name="FeathInterfaceInfo">Animations apply at once. The interface changes after restarting the app.</string>
+    <string name="FeathAnimSpring">Smooth spring</string>
+    <string name="FeathAnimFade">Soft fade</string>
+    <string name="FeathUiDefault">Standard</string>
 </resources>

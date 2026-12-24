@@ -31,6 +31,45 @@ public class FeathConfig {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static final int ANIM_TELEGRAM = 0, ANIM_MATERIAL = 1, ANIM_SPRING = 2, ANIM_FADE = 3;
+    private static volatile int transition = -1;
+    private static volatile Boolean materialUi;
+
+    /** Which animation opens and closes screens, ANIM_*. */
+    public static int getTransition() {
+        int value = transition;
+        if (value < 0) {
+            value = prefs().getInt("transition", ANIM_TELEGRAM);
+            transition = value;
+        }
+        return value;
+    }
+
+    public static void setTransition(int value) {
+        transition = value;
+        prefs().edit().putInt("transition", value).apply();
+    }
+
+    /** Material 3 Expressive interface. Read once per process, so a change needs a restart. */
+    public static boolean isMaterialUi() {
+        Boolean value = materialUi;
+        if (value == null) {
+            value = prefs().getBoolean("material_ui", false);
+            materialUi = value;
+        }
+        return value;
+    }
+
+    /** The saved choice; it becomes active after a restart. */
+    public static boolean isMaterialUiSelected() {
+        return prefs().getBoolean("material_ui", false);
+    }
+
+    public static void setMaterialUi(boolean value) {
+        isMaterialUi();
+        prefs().edit().putBoolean("material_ui", value).commit();
+    }
+
     public static boolean isStarsEnabled() {
         return prefs().getBoolean("stars", false);
     }

@@ -3525,11 +3525,15 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         invalidate();
     }
 
+    private static float feathSectionRadius() {
+        return dp(org.telegram.messenger.FeathConfig.isMaterialUi() ? 28 : 16);
+    }
+
     public void setSections() {
-        setSections(dp(12), dp(16), false);
+        setSections(dp(12), feathSectionRadius(), false);
     }
     public void setSections(boolean topPadding) {
-        setSections(dp(12), dp(16), topPadding);
+        setSections(dp(12), feathSectionRadius(), topPadding);
     }
     public void setSections(int padding, float roundRadius, boolean topPadding) {
         final Utilities.CallbackReturn<View, Boolean> isSectionView =
