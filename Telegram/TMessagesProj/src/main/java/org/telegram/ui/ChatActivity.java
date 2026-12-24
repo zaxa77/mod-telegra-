@@ -459,6 +459,7 @@ public class ChatActivity extends BaseFragment implements
 
     private ChatActivityFadeView chatActivityFadeView;
     private org.telegram.ui.Components.FeathSnowView feathSnowView;
+    private org.telegram.ui.Components.FeathStarsView feathStarsView;
     protected ChatActivityEnterView chatActivityEnterView;
     private ChatActivityEnterTopView chatActivityEnterTopView;
     private ChatReplyContainer replyLayout;
@@ -7143,6 +7144,8 @@ public class ChatActivity extends BaseFragment implements
         glassEngine.addScrolledView(chatListView);
 
         // Feathgram snow is added right before the message list: it falls over the wallpaper, behind the messages
+        feathStarsView = new org.telegram.ui.Components.FeathStarsView(context);
+        contentView.addView(feathStarsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         feathSnowView = new org.telegram.ui.Components.FeathSnowView(context);
         contentView.addView(feathSnowView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
@@ -31351,6 +31354,9 @@ public class ChatActivity extends BaseFragment implements
             feathSnowView.setResumed(true);
             feathSnowView.refresh();
         }
+        if (feathStarsView != null) {
+            feathStarsView.setResumed(true);
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -31584,6 +31590,9 @@ public class ChatActivity extends BaseFragment implements
         super.onPause();
         if (feathSnowView != null) {
             feathSnowView.setResumed(false);
+        }
+        if (feathStarsView != null) {
+            feathStarsView.setResumed(false);
         }
         scrolling = false;
         if (scrimPopupWindow != null) {

@@ -18,6 +18,7 @@ public class FeathgramGeneralActivity extends UniversalFragment {
     private static final int ID_SNOW = 1;
     private static final int ID_CATEGORIES = 2;
     private static final int ID_ICON = 3;
+    private static final int ID_STARS = 4;
     private static final int ID_SNOW_SIZE = 2;
     private static final int ID_SNOW_AMOUNT = 3;
 
@@ -76,6 +77,8 @@ public class FeathgramGeneralActivity extends UniversalFragment {
             ));
             items.add(UItem.asShadow(null));
         }
+        items.add(UItem.asCheck(ID_STARS, FeathConfig.str(R.string.FeathStars)).setChecked(FeathConfig.isStarsEnabled()));
+        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathStarsInfo)));
     }
 
     @Override
@@ -84,6 +87,9 @@ public class FeathgramGeneralActivity extends UniversalFragment {
             presentFragment(new FeathgramIconActivity());
         } else if (item.id == ID_CATEGORIES) {
             FeathConfig.setCategoriesEnabled(!FeathConfig.isCategoriesEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_STARS) {
+            FeathConfig.setStarsEnabled(!FeathConfig.isStarsEnabled());
             listView.adapter.update(true);
         } else if (item.id == ID_SNOW) {
             FeathConfig.setSnowEnabled(!FeathConfig.isSnowEnabled());

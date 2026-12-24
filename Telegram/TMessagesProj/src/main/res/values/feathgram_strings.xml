@@ -64,4 +64,6 @@
     <string name="FeathSideProfile">Аватарка слева, крупный ник</string>
     <string name="FeathBolts">Падающие молнии</string>
     <string name="FeathBackgroundInfo">Фон и новое расположение видны только тебе, на этом устройстве.</string>
+    <string name="FeathStars">Падающие звёзды</string>
+    <string name="FeathStarsInfo">Медленные падающие звёзды внутри чатов, за сообщениями. Эффект лёгкий и ставится на паузу, когда чат не виден или включён режим экономии заряда.</string>
 </resources>

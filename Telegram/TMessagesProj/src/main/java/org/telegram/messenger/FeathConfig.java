@@ -31,6 +31,14 @@ public class FeathConfig {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static boolean isStarsEnabled() {
+        return prefs().getBoolean("stars", false);
+    }
+
+    public static void setStarsEnabled(boolean enabled) {
+        prefs().edit().putBoolean("stars", enabled).apply();
+    }
+
     public static boolean isSnowEnabled() {
         Boolean value = snowEnabled;
         if (value == null) {
