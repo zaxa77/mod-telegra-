@@ -239,6 +239,31 @@ public class FeathConfig {
         prefs().edit().putInt(KEY_AVATAR_FRAME, value).apply();
     }
 
+    public static int getProfileBg() {
+        return prefs().getInt("profile_bg", 0);
+    }
+
+    public static void setProfileBg(int value) {
+        prefs().edit().putInt("profile_bg", value).apply();
+    }
+
+    /** Avatar on the left, big upper-case nick on the right. */
+    public static boolean isSideProfile() {
+        return prefs().getBoolean("profile_side", false);
+    }
+
+    public static void setSideProfile(boolean value) {
+        prefs().edit().putBoolean("profile_side", value).apply();
+    }
+
+    public static boolean isBoltsEnabled() {
+        return prefs().getBoolean("profile_bolts", false);
+    }
+
+    public static void setBoltsEnabled(boolean value) {
+        prefs().edit().putBoolean("profile_bolts", value).apply();
+    }
+
     public static boolean isNickStyled() {
         return getNickColor() >= 0 || getNickFont() >= 0 || (isNickFxEnabled() && getNickFx() != 0);
     }

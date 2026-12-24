@@ -1,8 +1,11 @@
 package org.telegram.ui;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.SweepGradient;
 import android.text.TextPaint;
@@ -16,9 +19,11 @@ import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FeathConfig;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.FeathNick;
+import org.telegram.ui.Components.FeathProfileBg;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -31,10 +36,13 @@ import java.util.ArrayList;
 public class FeathgramProfileEditorActivity extends UniversalFragment {
 
     private static final int ID_FX_TOGGLE = 1;
+    private static final int ID_SIDE_TOGGLE = 2;
+    private static final int ID_BOLTS_TOGGLE = 3;
+    private static final int PICK_BG = 7301;
     private static final int FRAME_COUNT = FeathNick.FRAME_COUNT;
 
     private PreviewView previewView;
-    private HorizontalScrollView frameScroll, colorScroll, fontScroll, fxScroll;
+    private HorizontalScrollView frameScroll, colorScroll, fontScroll, fxScroll, bgScroll;
     private final ArrayList<OptionView> options = new ArrayList<>();
 
     @Override
@@ -87,6 +95,19 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
 
     private void onOption(OptionView v) {
         switch (v.kind) {
+            case OptionView.BG:
+                if (v.value == FeathProfileBg.PHOTO) {
+                    final Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.setType("image/*");
+                    try {
+                        startActivityForResult(intent, PICK_BG);
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                } else {
+                    FeathConfig.setProfileBg(v.value);
+                }
+                break;
             case OptionView.FRAME:
                 FeathConfig.setAvatarFrame(v.value);
                 break;
@@ -103,6 +124,13 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
                 break;
         }
         refreshAll();
+    }
+
+    @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        if (requestCode == PICK_BG && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            FeathProfileBg.savePhoto(data.getData(), this::refreshAll);
+        }
     }
 
     private void refreshAll() {
@@ -127,10 +155,17 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
             colorScroll = buildRow(context, OptionView.COLOR, colorIds.length, colorIds);
             fontScroll = buildRow(context, OptionView.FONT, FeathConfig.NICK_FONT_NAMES.length, null);
             fxScroll = buildRow(context, OptionView.FX, 4, new int[]{FeathNick.FX_GLOW, FeathNick.FX_OUTLINE, FeathNick.FX_SHADOW, FeathNick.FX_SHIMMER});
+            bgScroll = buildRow(context, OptionView.BG, FeathProfileBg.FIRST_PRESET + FeathProfileBg.PRESETS.length, null);
         }
         items.add(UItem.asHeader(FeathConfig.str(R.string.FeathPreview)));
         items.add(UItem.asCustom(previewView, 110));
         items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(FeathConfig.str(R.string.FeathProfileBackground)));
+        items.add(UItem.asCustom(bgScroll, 60));
+        items.add(UItem.asCheck(ID_SIDE_TOGGLE, FeathConfig.str(R.string.FeathSideProfile)).setChecked(FeathConfig.isSideProfile()));
+        items.add(UItem.asCheck(ID_BOLTS_TOGGLE, FeathConfig.str(R.string.FeathBolts)).setChecked(FeathConfig.isBoltsEnabled()));
+        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathBackgroundInfo)));
 
         items.add(UItem.asHeader(FeathConfig.str(R.string.FeathAvatarFrame)));
         items.add(UItem.asCustom(frameScroll, 84));
@@ -151,7 +186,13 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == ID_FX_TOGGLE) {
+        if (item.id == ID_SIDE_TOGGLE) {
+            FeathConfig.setSideProfile(!FeathConfig.isSideProfile());
+            listView.adapter.update(true);
+        } else if (item.id == ID_BOLTS_TOGGLE) {
+            FeathConfig.setBoltsEnabled(!FeathConfig.isBoltsEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_FX_TOGGLE) {
             FeathConfig.setNickFxEnabled(!FeathConfig.isNickFxEnabled());
             listView.adapter.update(true);
             refreshAll();
@@ -194,13 +235,15 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
             final float cy = getMeasuredHeight() / 2f;
             final float r = AndroidUtilities.dp(34);
             final float cx = AndroidUtilities.dp(24) + r;
+            FeathProfileBg.draw(canvas, FeathConfig.getProfileBg(), getMeasuredWidth(), getMeasuredHeight(), 1f);
+            final boolean onBg = FeathProfileBg.isSet();
             canvas.drawCircle(cx, cy, r, avatarPaint);
             FeathNick.drawFrame(canvas, FeathConfig.getAvatarFrame(), cx, cy, r, 1f);
 
             final int font = FeathConfig.getNickFont();
             nickPaint.setTypeface(font >= 0 ? FeathConfig.nickTypeface(font) : AndroidUtilities.bold());
-            nickPaint.setColor(textColor());
-            statusPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
+            nickPaint.setColor(onBg ? 0xFFFFFFFF : textColor());
+            statusPaint.setColor(onBg ? 0xCCFFFFFF : Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
             final float tx = cx + r + AndroidUtilities.dp(18);
             final float ty = cy - AndroidUtilities.dp(2);
             final float width = nickPaint.measureText(NICK);
@@ -214,7 +257,7 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
 
     /** One selectable tile: avatar frame, color dot, font chip or effect chip. */
     private static class OptionView extends View {
-        static final int FRAME = 0, COLOR = 1, FONT = 2, FX = 3;
+        static final int FRAME = 0, COLOR = 1, FONT = 2, FX = 3, BG = 4;
 
         final int kind;
         final int value;
@@ -234,6 +277,7 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
                 case FRAME:
                     width = height = AndroidUtilities.dp(68);
                     break;
+                case BG:
                 case COLOR:
                     width = height = AndroidUtilities.dp(42);
                     break;
@@ -266,6 +310,8 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
 
         private boolean isChosen() {
             switch (kind) {
+                case BG:
+                    return FeathConfig.getProfileBg() == value;
                 case FRAME:
                     return FeathConfig.getAvatarFrame() == value;
                 case COLOR:
@@ -292,6 +338,30 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
             final boolean chosen = isChosen();
             final float w = getMeasuredWidth(), h = getMeasuredHeight();
             switch (kind) {
+                case BG: {
+                    rect.set(0, 0, w, h);
+                    canvas.save();
+                    final Path clip = new Path();
+                    clip.addRoundRect(rect, AndroidUtilities.dp(12), AndroidUtilities.dp(12), Path.Direction.CW);
+                    canvas.clipPath(clip);
+                    canvas.drawColor(tileColor());
+                    FeathProfileBg.draw(canvas, value, w, h, 1f);
+                    canvas.restore();
+                    if (value == FeathProfileBg.NONE || value == FeathProfileBg.PHOTO) {
+                        textPaint.setColor(value == FeathProfileBg.PHOTO && FeathProfileBg.file().exists() ? 0xFFFFFFFF : textColor());
+                        textPaint.setTextSize(AndroidUtilities.dp(22));
+                        final String mark = value == FeathProfileBg.NONE ? "\u00d7" : "+";
+                        canvas.drawText(mark, (w - textPaint.measureText(mark)) / 2f, h / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint);
+                    }
+                    if (chosen) {
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(AndroidUtilities.dp(2));
+                        paint.setColor(accent());
+                        rect.inset(AndroidUtilities.dp(1), AndroidUtilities.dp(1));
+                        canvas.drawRoundRect(rect, AndroidUtilities.dp(11), AndroidUtilities.dp(11), paint);
+                    }
+                    break;
+                }
                 case FRAME: {
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(tileColor());

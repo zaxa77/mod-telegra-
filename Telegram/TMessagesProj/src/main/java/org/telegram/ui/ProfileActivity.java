@@ -493,6 +493,40 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (feathFrameView != null) {
             feathFrameView.invalidate();
         }
+        if (avatarContainer != null && listView != null && listView.getMeasuredWidth() > 0) {
+            needLayout(false);
+            if (onlineTextView != null) {
+                onlineTextView.invalidate();
+            }
+        }
+    }
+
+    /** 1 with the side layout fully shown; fades out as the header collapses or the photo expands. */
+    private float feathSide() {
+        if (!isFeathOwnProfile() || avatarImage == null || !org.telegram.messenger.FeathConfig.isSideProfile()) {
+            return 0f;
+        }
+        final float round = avatarImage.getRoundRadiusForExpand() / (float) Math.max(1, getSmallAvatarRoundRadius());
+        return feathSideHeader() * Utilities.clamp01((round - 0.75f) / 0.25f);
+    }
+
+    private float feathSideHeader() {
+        if (!isFeathOwnProfile() || !org.telegram.messenger.FeathConfig.isSideProfile()) {
+            return 0f;
+        }
+        final float diff = Utilities.clamp01((calculateHeaderExtraDiff() - 0.5f) * 2f);
+        return diff * (openAnimationInProgress ? avatarAnimationProgress : 1f) * (1f - Utilities.clamp01(mediaHeaderAnimationProgress));
+    }
+
+    private void feathDrawFaded(Canvas canvas, View view, Runnable draw) {
+        final float side = feathSide();
+        if (side <= 0f) {
+            draw.run();
+        } else if (side < 1f) {
+            canvas.saveLayerAlpha(0, 0, view.getWidth(), view.getHeight(), (int) (255 * (1f - side)), Canvas.ALL_SAVE_FLAG);
+            draw.run();
+            canvas.restore();
+        }
     }
 
     private boolean isFeathOwnProfile() {
@@ -5831,6 +5865,27 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             feathFrameView = new org.telegram.ui.Components.FeathFrameView(context, avatarContainer, avatarImage, () ->
                     avatarImage == null ? 0f : avatarImage.getRoundRadiusForExpand() / (float) Math.max(1, getSmallAvatarRoundRadius()));
             avatarContainer2.addView(feathFrameView, avatarContainer2.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+            avatarContainer2.addView(new org.telegram.ui.Components.FeathBigNickView(context, avatarContainer, new org.telegram.ui.Components.FeathBigNickView.Source() {
+                @Override
+                public float factor() {
+                    return feathSide();
+                }
+
+                @Override
+                public CharSequence name() {
+                    return nameTextView == null ? null : nameTextView.getText();
+                }
+
+                @Override
+                public CharSequence status() {
+                    return onlineTextView == null ? null : onlineTextView.getText();
+                }
+
+                @Override
+                public int textColor() {
+                    return peerColor != null ? Color.WHITE : getThemedColor(Theme.key_profile_title);
+                }
+            }), avatarContainer2.indexOfChild(feathFrameView) + 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         }
         avatarImage.setOnClickListener(v -> {
             if (avatarBig != null) {
@@ -6002,6 +6057,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
 
             @Override
+            public void draw(Canvas canvas) {
+                feathDrawFaded(canvas, this, () -> super.draw(canvas));
+            }
+
+            @Override
             protected void onDraw(Canvas canvas) {
                 final int wasRightDrawableX = getRightDrawableX();
                 if (isFeathOwnProfile() && org.telegram.messenger.FeathConfig.isNickStyled()) {
@@ -6034,6 +6094,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         avatarContainer2.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109, -6, 0, 0));
 
         onlineTextView = new AnimatedClickableSmallTextView(context) {
+            @Override
+            public void draw(Canvas canvas) {
+                feathDrawFaded(canvas, this, () -> super.draw(canvas));
+            }
+
             @Override
             public void setAlpha(float alpha) {
                 super.setAlpha(alpha);
@@ -6146,6 +6211,20 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         if (actionsView != null) {
             writeButton.setVisibility(View.GONE);
+        }
+        if (isFeathOwnProfile()) {
+            avatarContainer2.addView(new org.telegram.ui.Components.FeathProfileBackView(context, new org.telegram.ui.Components.FeathProfileBackView.Header() {
+                @Override
+                public float height() {
+                    return ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) + extraHeight;
+                }
+
+                @Override
+                public float alpha() {
+                    return Utilities.clamp01(calculateHeaderExtraDiff() * 2f) * (1f - Utilities.clamp01(mediaHeaderAnimationProgress))
+                            * (openAnimationInProgress ? avatarAnimationProgress : 1f);
+                }
+            }), 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         }
         writeButtonSetBackground();
         if (userId != 0) {
@@ -7014,7 +7093,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         avatarContainer.setScaleX(avatarScale);
         avatarContainer.setScaleY(avatarScale);
-        avatarContainer.setTranslationY(lerp((float) Math.ceil(avatarY), 0f, value));
+        avatarContainer.setTranslationY(lerp((float) Math.ceil(avatarY) + dp(22) * feathSideHeader(), 0f, value));
         avatarImage.setRoundRadiusForExpand((int) AndroidUtilities.lerp(getSmallAvatarRoundRadius(), 0f, value));
         avatarImage.setBlurRadiusProgressForExpand(value, avatarScale, isPulledDown);
         if (storyView != null) {
@@ -7159,6 +7238,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         avatarX = listView.getMeasuredWidth() / 2f - (params.width * avatarScale * 0.5f);
         if (openAnimationInProgress) {
             avatarX = lerp(prevAvatarTranslation, avatarX, avatarAnimationProgress);
+        }
+        final float side = feathSide();
+        if (side > 0f) {
+            avatarX = lerp(avatarX, (float) dp(18), side);
         }
         avatarContainer.setTranslationX(avatarX);
     }
@@ -9669,7 +9752,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     avatarContainer.setScaleX(avatarScale);
                     avatarContainer.setScaleY(avatarScale);
                     fixAvatarImageInCenter();
-                    avatarContainer.setTranslationY((float) Math.ceil(avatarY));
+                    avatarContainer.setTranslationY((float) Math.ceil(avatarY) + dp(22) * feathSideHeader());
 //                    if (!openAnimationInProgress) {
 //                        metaball.setVisibility(View.VISIBLE);
 //                        metaball.invalidate();

@@ -60,4 +60,8 @@
     <string name="FeathIconName5">Sky</string>
     <string name="FeathIconName6">Ghost with a flag</string>
     <string name="FeathIconName7">Fluffy</string>
+    <string name="FeathProfileBackground">Profile background</string>
+    <string name="FeathSideProfile">Avatar on the left, big nickname</string>
+    <string name="FeathBolts">Falling lightning</string>
+    <string name="FeathBackgroundInfo">The background and layout are visible only to you, on this device.</string>
 </resources>
