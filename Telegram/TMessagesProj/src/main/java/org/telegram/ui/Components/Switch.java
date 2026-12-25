@@ -382,6 +382,11 @@ public class Switch extends View implements Theme.Colorable {
             return;
         }
 
+        if (org.telegram.messenger.FeathConfig.isMaterialUi() && drawIconType == 0 && iconDrawable == null && overrideColorProgress == 0) {
+            drawMaterial(canvas);
+            return;
+        }
+
         int width = AndroidUtilities.dp(31);
         int thumb = AndroidUtilities.dp(20);
         int x = (getMeasuredWidth() - width) / 2;
@@ -555,6 +560,42 @@ public class Switch extends View implements Theme.Colorable {
         }
         if (overrideColorProgress != 0) {
             canvas.drawBitmap(overlayBitmap[1], 0, 0, null);
+        }
+    }
+
+    /** Material 3 switch: outlined track with a small thumb when off, filled with a big thumb when on. */
+    private void drawMaterial(Canvas canvas) {
+        final float w = Math.min(getMeasuredWidth(), AndroidUtilities.dpf2(37));
+        final float h = Math.min(getMeasuredHeight(), AndroidUtilities.dpf2(22));
+        final float left = (getMeasuredWidth() - w) / 2f, top = (getMeasuredHeight() - h) / 2f, cy = top + h / 2f;
+        final int off = processColor(Theme.getColor(trackColorKey, resourcesProvider));
+        final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
+        final float stroke = AndroidUtilities.dpf2(1.7f);
+
+        rectF.set(left, top, left + w, top + h);
+        paint.setColor(on);
+        paint.setAlpha((int) (Color.alpha(on) * progress));
+        canvas.drawRoundRect(rectF, h / 2f, h / 2f, paint);
+
+        rectF.inset(stroke / 2f, stroke / 2f);
+        paint.setColor(off);
+        paint.setAlpha((int) (Color.alpha(off) * (1f - progress)));
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(stroke);
+        canvas.drawRoundRect(rectF, rectF.height() / 2f, rectF.height() / 2f, paint);
+        paint.setStyle(Paint.Style.FILL);
+
+        final float radius = h * (0.27f + 0.12f * progress);
+        final float cx = left + h / 2f + (w - h) * progress;
+        paint.setColor(off);
+        canvas.drawCircle(cx, cy, radius, paint);
+        paint.setColor(0xFFFFFFFF);
+        paint.setAlpha((int) (255 * progress));
+        canvas.drawCircle(cx, cy, radius, paint);
+
+        if (rippleDrawable != null) {
+            rippleDrawable.setBounds((int) cx - AndroidUtilities.dp(18), (int) cy - AndroidUtilities.dp(18), (int) cx + AndroidUtilities.dp(18), (int) cy + AndroidUtilities.dp(18));
+            rippleDrawable.draw(canvas);
         }
     }
 

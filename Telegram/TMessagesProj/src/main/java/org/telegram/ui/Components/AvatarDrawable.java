@@ -459,6 +459,7 @@ public class AvatarDrawable extends Drawable {
 
     public void setInfo(long id, String firstName, String lastName, String custom, Integer customColor, MessagesController.PeerColor profileColor, boolean advancedGradient) {
         invalidateTextLayout = true;
+        feathShape = org.telegram.messenger.FeathConfig.isMaterialUi() ? (int) Math.abs(id % org.telegram.messenger.FeathShapes.count()) : -1;
         if (advancedGradient) {
             hasGradient = false;
             hasAdvancedGradient = true;

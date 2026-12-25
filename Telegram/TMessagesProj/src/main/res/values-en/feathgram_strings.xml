@@ -72,4 +72,6 @@
     <string name="FeathAnimSpring">Smooth spring</string>
     <string name="FeathAnimFade">Soft fade</string>
     <string name="FeathUiDefault">Standard</string>
+    <string name="FeathParticles">Particles</string>
+    <string name="FeathChatBoltsInfo">Falling lightning inside chats, behind the messages, the same as in the profile.</string>
 </resources>

@@ -16,14 +16,10 @@ import java.util.ArrayList;
 /** "General" category of the Feathgram settings. */
 public class FeathgramGeneralActivity extends UniversalFragment {
 
-    private static final int ID_SNOW = 1;
     private static final int ID_CATEGORIES = 2;
     private static final int ID_ICON = 3;
-    private static final int ID_STARS = 4;
     private static final int ID_ANIM = 5;
     private static final int ID_UI = 6;
-    private static final int ID_SNOW_SIZE = 2;
-    private static final int ID_SNOW_AMOUNT = 3;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -63,28 +59,6 @@ public class FeathgramGeneralActivity extends UniversalFragment {
         items.add(UItem.asShadow(null));
         items.add(UItem.asCheck(ID_CATEGORIES, FeathConfig.str(R.string.FeathCategoriesToggle)).setChecked(FeathConfig.isCategoriesEnabled()));
         items.add(UItem.asShadow(FeathConfig.str(R.string.FeathCategoriesInfo)));
-        items.add(UItem.asCheck(ID_SNOW, FeathConfig.str(R.string.FeathSnow)).setChecked(FeathConfig.isSnowEnabled()));
-        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathSnowInfo)));
-        if (FeathConfig.isSnowEnabled()) {
-            items.add(UItem.asHeader(FeathConfig.str(R.string.FeathSnowSize)));
-            items.add(UItem.asIntSlideView(
-                0,
-                1, FeathConfig.getSnowSize(), 100,
-                val -> val + "%",
-                val -> FeathConfig.setSnowSize(val)
-            ));
-            items.add(UItem.asShadow(null));
-            items.add(UItem.asHeader(FeathConfig.str(R.string.FeathSnowAmount)));
-            items.add(UItem.asIntSlideView(
-                0,
-                1, FeathConfig.getSnowAmount(), 100,
-                val -> val + "%",
-                val -> FeathConfig.setSnowAmount(val)
-            ));
-            items.add(UItem.asShadow(null));
-        }
-        items.add(UItem.asCheck(ID_STARS, FeathConfig.str(R.string.FeathStars)).setChecked(FeathConfig.isStarsEnabled()));
-        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathStarsInfo)));
     }
 
     private static CharSequence[] animNames() {
@@ -115,12 +89,6 @@ public class FeathgramGeneralActivity extends UniversalFragment {
             presentFragment(new FeathgramIconActivity());
         } else if (item.id == ID_CATEGORIES) {
             FeathConfig.setCategoriesEnabled(!FeathConfig.isCategoriesEnabled());
-            listView.adapter.update(true);
-        } else if (item.id == ID_STARS) {
-            FeathConfig.setStarsEnabled(!FeathConfig.isStarsEnabled());
-            listView.adapter.update(true);
-        } else if (item.id == ID_SNOW) {
-            FeathConfig.setSnowEnabled(!FeathConfig.isSnowEnabled());
             listView.adapter.update(true);
         }
     }

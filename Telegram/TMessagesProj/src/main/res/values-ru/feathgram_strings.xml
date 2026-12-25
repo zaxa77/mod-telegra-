@@ -72,4 +72,6 @@
     <string name="FeathAnimSpring">Плавная пружина</string>
     <string name="FeathAnimFade">Мягкое затухание</string>
     <string name="FeathUiDefault">Обычный</string>
+    <string name="FeathParticles">Частицы</string>
+    <string name="FeathChatBoltsInfo">Падающие молнии внутри чатов, за сообщениями, такие же, как в профиле.</string>
 </resources>

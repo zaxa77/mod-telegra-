@@ -36,7 +36,7 @@ public class FeathTheme {
     }
 
     /** Material 3 Expressive interface: the accent follows the system wallpaper (Android 12+). */
-    private static void applyMaterialYou(SparseIntArray colors) {
+    private static void applyMaterialYou(SparseIntArray colors, boolean dark) {
         if (!FeathConfig.isMaterialUi() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return;
         }
@@ -50,11 +50,28 @@ public class FeathTheme {
         for (int key : keys) {
             colors.put(key, accent);
         }
+        // tinted surfaces from the same wallpaper palette
+        final int page = system(dark ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
+        final int card = system(dark ? android.R.color.system_neutral1_800 : android.R.color.system_neutral1_10);
+        final int[] pages = {Theme.key_windowBackgroundGray, Theme.key_actionBarDefault};
+        for (int key : pages) {
+            colors.put(key, page);
+        }
+        final int[] cards = {Theme.key_windowBackgroundWhite, Theme.key_dialogBackground, Theme.key_chat_messagePanelBackground,
+                Theme.key_chats_menuBackground, Theme.key_actionBarDefaultSubmenuBackground, Theme.key_chat_inBubble};
+        for (int key : cards) {
+            colors.put(key, card);
+        }
+        colors.put(Theme.key_chat_outBubble, system(dark ? android.R.color.system_accent1_700 : android.R.color.system_accent1_100));
+    }
+
+    private static int system(int res) {
+        return ApplicationLoader.applicationContext.getColor(res);
     }
 
     /** Called on a not yet published color table. */
     public static void apply(SparseIntArray colors, Theme.ThemeInfo theme) {
-        applyMaterialYou(colors);
+        applyMaterialYou(colors, theme != null && theme.isDark());
         if (!isActive(theme)) {
             return;
         }

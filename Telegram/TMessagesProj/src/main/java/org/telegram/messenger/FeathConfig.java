@@ -70,6 +70,14 @@ public class FeathConfig {
         prefs().edit().putBoolean("material_ui", value).commit();
     }
 
+    public static boolean isChatBoltsEnabled() {
+        return prefs().getBoolean("chat_bolts", false);
+    }
+
+    public static void setChatBoltsEnabled(boolean enabled) {
+        prefs().edit().putBoolean("chat_bolts", enabled).apply();
+    }
+
     public static boolean isStarsEnabled() {
         return prefs().getBoolean("stars", false);
     }

@@ -28,7 +28,7 @@ public class FeathgramSettingsActivity extends UniversalFragment {
     private static final int ID_GENERAL = 1;
     private static final int ID_APPEARANCE = 2;
     private static final int ID_CHATS = 3;
-    private static final int ID_PLUGINS = 4;
+    private static final int ID_PARTICLES = 4;
     private static final int ID_OTHER = 5;
 
     private static final int ID_LINK_CHANNEL = 10;
@@ -78,8 +78,8 @@ public class FeathgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_GENERAL, R.drawable.msg_settings, FeathConfig.str(R.string.FeathGeneral)));
         items.add(UItem.asButton(ID_APPEARANCE, R.drawable.msg_theme, FeathConfig.str(R.string.FeathAppearance)));
         items.add(UItem.asButton(ID_CHATS, R.drawable.msg_discussion, FeathConfig.str(R.string.FeathChats)));
-        items.add(UItem.asButton(ID_PLUGINS, R.drawable.msg_bots, FeathConfig.str(R.string.FeathPlugins)));
-        items.add(UItem.asButton(ID_OTHER, R.drawable.msg_fave, FeathConfig.str(R.string.FeathOther)));
+        items.add(UItem.asButton(ID_PARTICLES, R.drawable.msg_fave, FeathConfig.str(R.string.FeathParticles)));
+        items.add(UItem.asButton(ID_OTHER, R.drawable.msg_bots, FeathConfig.str(R.string.FeathOther)));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(FeathConfig.str(R.string.FeathLinks)));
@@ -104,8 +104,11 @@ public class FeathgramSettingsActivity extends UniversalFragment {
             presentFragment(new FeathgramChatsActivity());
             return;
         }
+        if (item.id == ID_PARTICLES) {
+            presentFragment(new FeathgramParticlesActivity());
+            return;
+        }
         switch (item.id) {
-            case ID_PLUGINS:
             case ID_OTHER:
             case ID_LINK_CHANNEL:
             case ID_LINK_CHATS:

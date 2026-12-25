@@ -148,6 +148,9 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
         setWillNotDraw(false);
         updateColors();
+        if (org.telegram.messenger.FeathConfig.isMaterialUi()) {
+            setRoundRadius(24);
+        }
     }
 
     public void setTextHacks(boolean splitByWords, boolean preserveIndex, boolean startFromEnd, boolean enforceByLetter) {
@@ -642,6 +645,9 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
                 if (countFilled) {
                     paint.setAlpha((int) (globalAlpha * (1f - loadingT) * countAlpha * countAlpha * AndroidUtilities.lerp(.5f, 1f, enabledT)));
                     int radius = withCounterIcon ? dp(4) : dp(10);
+                    if (org.telegram.messenger.FeathConfig.isMaterialUi()) {
+                        radius = dp(24);
+                    }
                     canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, paint);
                 }
 

@@ -4479,7 +4479,16 @@ public class Theme {
         return new BaseCell.RippleDrawableSafe(colorStateList, defaultDrawable, pressedDrawable);
     }
 
+    /** Feathgram, Material 3 Expressive: cards and buttons get much rounder corners. */
+    private static float feathRadius(float rad) {
+        if (org.telegram.messenger.FeathConfig.isMaterialUi() && rad >= AndroidUtilities.dp(4) && rad <= AndroidUtilities.dp(16)) {
+            return rad * 2f;
+        }
+        return rad;
+    }
+
     public static ShapeDrawable createRoundRectDrawable(int rad, int defaultColor) {
+        rad = (int) feathRadius(rad);
         ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(new float[]{rad, rad, rad, rad, rad, rad, rad, rad}, null, null));
         defaultDrawable.getPaint().setColor(defaultColor);
         return defaultDrawable;
@@ -4579,6 +4588,10 @@ public class Theme {
         return createSimpleSelectorRoundRectDrawable(rad, defaultColor, pressedColor, maskColor, 0);
     }
     private static Drawable createSimpleSelectorRoundRectDrawable(float[] rad, int defaultColor, int pressedColor, int maskColor, int inset) {
+        rad = rad.clone();
+        for (int i = 0; i < rad.length; i++) {
+            rad[i] = feathRadius(rad[i]);
+        }
         ShapeDrawable defaultDrawable = new ShapeDrawable(new RoundRectShape(rad, null, null));
         defaultDrawable.setPadding(inset, inset, inset, inset);
         defaultDrawable.getPaint().setColor(defaultColor);

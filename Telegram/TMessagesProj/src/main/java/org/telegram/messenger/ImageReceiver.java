@@ -444,6 +444,11 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         if (parentObject == null) {
             parentObject = object;
         }
+        feathShape = -1;
+        if (FeathConfig.isMaterialUi()) {
+            final long id = object instanceof TLRPC.User ? ((TLRPC.User) object).id : object instanceof TLRPC.Chat ? ((TLRPC.Chat) object).id : 0;
+            feathShape = (int) Math.abs(id % FeathShapes.count());
+        }
         setUseRoundForThumbDrawable(true);
         BitmapDrawable strippedBitmap = null;
         boolean hasStripped = false;
