@@ -74,4 +74,10 @@
     <string name="FeathUiDefault">Standard</string>
     <string name="FeathParticles">Particles</string>
     <string name="FeathChatBoltsInfo">Falling lightning inside chats, behind the messages, the same as in the profile.</string>
+    <string name="FeathColorTheme">Color theme</string>
+    <string name="FeathColorThemeInfo">Color themes are built on the dark theme. Paris adds a wallpaper with the Eiffel tower.</string>
+    <string name="FeathThemeBlack">Fully black</string>
+    <string name="FeathThemeBlue">Dark blue</string>
+    <string name="FeathThemeGold">Gold</string>
+    <string name="FeathThemeParis">Paris</string>
 </resources>

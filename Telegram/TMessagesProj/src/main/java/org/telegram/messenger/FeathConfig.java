@@ -70,6 +70,24 @@ public class FeathConfig {
         prefs().edit().putBoolean("material_ui", value).commit();
     }
 
+    public static final int THEME_NONE = 0, THEME_BLACK = 1, THEME_BLUE = 2, THEME_GOLD = 3, THEME_PARIS = 4;
+    private static volatile int colorTheme = -1;
+
+    /** Feathgram color theme, THEME_*. */
+    public static int getColorTheme() {
+        int value = colorTheme;
+        if (value < 0) {
+            value = prefs().getInt("color_theme", isBlackThemeEnabled() ? THEME_BLACK : THEME_NONE);
+            colorTheme = value;
+        }
+        return value;
+    }
+
+    public static void setColorTheme(int value) {
+        colorTheme = value;
+        prefs().edit().putInt("color_theme", value).apply();
+    }
+
     public static boolean isChatBoltsEnabled() {
         return prefs().getBoolean("chat_bolts", false);
     }

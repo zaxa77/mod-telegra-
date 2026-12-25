@@ -9652,7 +9652,7 @@ public class Theme {
 
     public static Drawable getCachedWallpaperNonBlocking() {
         if (FeathTheme.isActive(currentTheme)) {
-            return FeathTheme.blackWallpaper();
+            return FeathTheme.wallpaper();
         }
         if (themedWallpaper != null) {
             return themedWallpaper;

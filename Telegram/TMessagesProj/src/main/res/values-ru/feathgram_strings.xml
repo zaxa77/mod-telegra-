@@ -74,4 +74,10 @@
     <string name="FeathUiDefault">Обычный</string>
     <string name="FeathParticles">Частицы</string>
     <string name="FeathChatBoltsInfo">Падающие молнии внутри чатов, за сообщениями, такие же, как в профиле.</string>
+    <string name="FeathColorTheme">Цветовая тема</string>
+    <string name="FeathColorThemeInfo">Цветовые темы строятся на тёмной теме. В теме «Париж» обои с Эйфелевой башней.</string>
+    <string name="FeathThemeBlack">Вся тёмная</string>
+    <string name="FeathThemeBlue">Тёмно-голубая</string>
+    <string name="FeathThemeGold">Золотая</string>
+    <string name="FeathThemeParis">Париж</string>
 </resources>
