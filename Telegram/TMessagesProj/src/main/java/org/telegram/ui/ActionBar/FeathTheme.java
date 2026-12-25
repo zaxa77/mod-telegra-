@@ -1,6 +1,7 @@
 package org.telegram.ui.ActionBar;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -16,6 +17,7 @@ import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FeathConfig;
+import org.telegram.messenger.R;
 
 /** Feathgram color themes on top of a dark theme: fully black, dark blue, gold and Paris, with their wallpapers. */
 public class FeathTheme {
@@ -43,7 +45,8 @@ public class FeathTheme {
             } else if (type == FeathConfig.THEME_GOLD) {
                 wallpaper = gradient(0xFF2B210C, 0xFF080602);
             } else if (type == FeathConfig.THEME_PARIS) {
-                wallpaper = FeathParisWallpaper.create();
+                wallpaper = new BitmapDrawable(ApplicationLoader.applicationContext.getResources(),
+                        BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), R.drawable.feath_paris));
             } else {
                 wallpaper = new ColorDrawable(BLACK);
             }
