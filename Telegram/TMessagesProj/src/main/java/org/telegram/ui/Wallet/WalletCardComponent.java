@@ -424,7 +424,19 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
         outlineShadowPass = false;
     }
 
+    private boolean feathCard;
+
+    /** Feathgram: the own card, with the look picked in the settings. */
+    public void applyFeathCard() {
+        feathCard = true;
+        ((WalletCard2DView) cardView).applyFeathCard();
+        setStickerStyle(null);
+    }
+
     void setStickerStyle(float[] style) {
+        if (style == null && feathCard) {
+            style = FeathWalletCard.style();
+        }
         stickerStyle = style;
         updateDiamondSpriteTint();
         balanceView.invalidate();

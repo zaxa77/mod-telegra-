@@ -210,6 +210,9 @@ public class ProfileWalletCardDialog extends Dialog {
         });
 
         card = new WalletCardComponent(getContext());
+        if (isSelf) {
+            card.applyFeathCard();
+        }
         card.setDiamondOnCard(true);
         card.setProfileCard(fragment.getCurrentAccount(), user, profileCard);
         card.setCardOnClickListener(v -> {

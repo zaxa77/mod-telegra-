@@ -44,7 +44,20 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
     private static final long PRESS_ANIMATION_DURATION = 80L;
     private static final int DEFAULT_QR_BUTTON_RIGHT_PADDING = 46;
 
+    private boolean feathCard;
+    private final FeathWalletCard.Snow feathSnow = new FeathWalletCard.Snow();
+    private final Paint feathPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+
+    /** Feathgram: this is the own card, show it with the look picked in the settings. */
+    public void applyFeathCard() {
+        feathCard = true;
+        setStickerStyle(null);
+    }
+
     void setStickerStyle(float[] style) {
+        if (style == null && feathCard) {
+            style = FeathWalletCard.style();
+        }
         gradientSurface.style = style;
         projectedCard.invalidate();
         gradientSurface.invalidate();
@@ -704,6 +717,7 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
             canvas.scale(getWidth() / 336f, getHeight() / 205f);
             if (material != null) material.drawSurface(canvas, style);
             else canvas.drawColor(WalletGiftPalette.card2DEdgeTone(0xff088fee, style));
+            if (feathCard) FeathWalletCard.drawPhoto(canvas, 336, 205, feathPaint);
             canvas.restoreToCount(save);
         }
     }
@@ -720,6 +734,10 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
             super.onDraw(canvas);
             int save = canvas.save();
             canvas.scale(getWidth() / 336f, getHeight() / 205f);
+            if (feathCard && !backFacing && FeathWalletCard.isSnow()) {
+                feathSnow.draw(canvas, getDrawingTime());
+                postInvalidateOnAnimation();
+            }
             if (material != null) material.drawStars(canvas, !backFacing && hasCardNumber);
             if (material != null && !backFacing) material.drawQr(canvas);
             if (material != null) material.drawRim(canvas);

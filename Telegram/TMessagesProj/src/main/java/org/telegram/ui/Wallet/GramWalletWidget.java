@@ -147,6 +147,7 @@ public final class GramWalletWidget {
         layout.setOrientation(LinearLayout.VERTICAL);
         addBotHeader(context, layout, bot, LocaleController.formatSpannable(R.string.WalletAppRequestsTransfer, UserObject.getUserName(bot)), resourcesProvider);
         WalletCardComponent card = new WalletCardComponent(context, false, R.drawable.wallet_card_info, 24);
+        card.applyFeathCard();
         card.getCardHolderView().setMaxLines(2);
         card.getCardHolderView().setSingleLine(false);
         card.setCardHolder(formatAddressTwoLines(transaction.messages.get(0).address));

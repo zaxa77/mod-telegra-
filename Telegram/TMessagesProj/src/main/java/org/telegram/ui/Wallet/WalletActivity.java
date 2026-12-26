@@ -733,6 +733,7 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
                 }
             }
         };
+        card.applyFeathCard();
         card.setDiamondOnCard(true);
         card.setCardOnClickListener(v -> openWalletQRAlert(getContext(), currentAccount, getResourceProvider()));
         listView.addEdgeEffectListener(cardOverscrollListener);

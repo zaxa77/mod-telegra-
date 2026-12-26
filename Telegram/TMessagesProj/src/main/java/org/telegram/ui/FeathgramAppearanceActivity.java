@@ -15,6 +15,7 @@ import java.util.ArrayList;
 /** "Appearance" category of the Feathgram settings. */
 public class FeathgramAppearanceActivity extends UniversalFragment {
 
+    private static final int ID_CARD = 100;
     private static final int ID_PROFILE = 1;
 
     @Override
@@ -50,12 +51,15 @@ public class FeathgramAppearanceActivity extends UniversalFragment {
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(FeathConfig.str(R.string.FeathProfileSection)));
         items.add(UItem.asButton(ID_PROFILE, R.drawable.msg_settings, FeathConfig.str(R.string.FeathProfileSettings)));
+        items.add(UItem.asButton(ID_CARD, R.drawable.msg_theme, FeathConfig.str(R.string.FeathCardEditor)));
         items.add(UItem.asShadow(null));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == ID_PROFILE) {
+        if (item.id == ID_CARD) {
+            presentFragment(new FeathgramCardActivity());
+        } else if (item.id == ID_PROFILE) {
             presentFragment(new FeathgramProfileEditorActivity());
         }
     }

@@ -80,4 +80,8 @@
     <string name="FeathThemeBlue">Тёмно-голубая</string>
     <string name="FeathThemeGold">Золотая</string>
     <string name="FeathThemeParis">Париж</string>
+    <string name="FeathCardEditor">Редактирование карты</string>
+    <string name="FeathCardColor">Цвет карты</string>
+    <string name="FeathCardPhoto">Фото вместо цвета</string>
+    <string name="FeathCardInfo">Вид твоей карты в кошельке, виден только на этом устройстве. Выбор цвета убирает фото.</string>
 </resources>

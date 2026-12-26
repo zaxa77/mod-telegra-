@@ -80,4 +80,8 @@
     <string name="FeathThemeBlue">Dark blue</string>
     <string name="FeathThemeGold">Gold</string>
     <string name="FeathThemeParis">Paris</string>
+    <string name="FeathCardEditor">Edit card</string>
+    <string name="FeathCardColor">Card color</string>
+    <string name="FeathCardPhoto">Photo instead of color</string>
+    <string name="FeathCardInfo">The look of your wallet card, visible only on this device. Picking a color removes the photo.</string>
 </resources>
