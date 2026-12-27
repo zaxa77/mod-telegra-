@@ -25,6 +25,7 @@ public class FeathFrameView extends View implements ViewTreeObserver.OnPreDrawLi
     private final int[] target = new int[2];
     private float cx, cy, radius, alpha;
     private int type;
+    private final Runnable nextFrame = this::invalidate;
 
     public FeathFrameView(Context context, View container, View avatar, Circle circle) {
         super(context);
@@ -43,6 +44,7 @@ public class FeathFrameView extends View implements ViewTreeObserver.OnPreDrawLi
     @Override
     protected void onDetachedFromWindow() {
         getViewTreeObserver().removeOnPreDrawListener(this);
+        removeCallbacks(nextFrame);
         super.onDetachedFromWindow();
     }
 
@@ -91,7 +93,11 @@ public class FeathFrameView extends View implements ViewTreeObserver.OnPreDrawLi
     @Override
     protected void onDraw(Canvas canvas) {
         if (type > 0 && alpha > 0f) {
-            FeathNick.drawFrame(canvas, type, cx, cy, radius, alpha);
+            if (FeathNick.drawFrame(canvas, type, cx, cy, radius, alpha, true)) {
+                // one pending redraw at most, about 16 a second
+                removeCallbacks(nextFrame);
+                postDelayed(nextFrame, FeathNick.FRAME_DELAY);
+            }
         }
     }
 }

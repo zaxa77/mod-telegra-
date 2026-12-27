@@ -223,6 +223,8 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
         private final Paint avatarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private static final String NICK = "Feathgram";
 
+        private final Runnable nextFrame = this::invalidate;
+
         PreviewView(Context context) {
             super(context);
             nickPaint.setTextSize(AndroidUtilities.dp(26));
@@ -238,7 +240,10 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
             FeathProfileBg.draw(canvas, FeathConfig.getProfileBg(), getMeasuredWidth(), getMeasuredHeight(), 1f);
             final boolean onBg = FeathProfileBg.isSet();
             canvas.drawCircle(cx, cy, r, avatarPaint);
-            FeathNick.drawFrame(canvas, FeathConfig.getAvatarFrame(), cx, cy, r, 1f);
+            if (FeathNick.drawFrame(canvas, FeathConfig.getAvatarFrame(), cx, cy, r, 1f, true)) {
+                removeCallbacks(nextFrame);
+                postDelayed(nextFrame, FeathNick.FRAME_DELAY);
+            }
 
             final int font = FeathConfig.getNickFont();
             nickPaint.setTypeface(font >= 0 ? FeathConfig.nickTypeface(font) : AndroidUtilities.bold());
@@ -378,7 +383,7 @@ public class FeathgramProfileEditorActivity extends UniversalFragment {
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(0xFF5E5E63);
                     canvas.drawCircle(w / 2f, h / 2f, r, paint);
-                    FeathNick.drawFrame(canvas, value, w / 2f, h / 2f, r, 1f);
+                    FeathNick.drawFrame(canvas, value, w / 2f, h / 2f, r, 1f, false);
                     break;
                 }
                 case COLOR: {

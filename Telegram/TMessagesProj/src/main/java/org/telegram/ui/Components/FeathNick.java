@@ -1,14 +1,12 @@
 package org.telegram.ui.Components;
 
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -19,7 +17,6 @@ import android.os.SystemClock;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FeathConfig;
 import org.telegram.messenger.R;
 
@@ -125,47 +122,45 @@ public class FeathNick {
     }
 
     public static final int FRAME_COUNT = 6; // none + 5
+    public static final int FRAME_DELAY = FeathFrameAnim.FRAME_MS;
 
-    private static final int[] FRAME_RES = {
-            R.drawable.feath_frame_1, R.drawable.feath_frame_2, R.drawable.feath_frame_3,
-            R.drawable.feath_frame_4, R.drawable.feath_frame_5
-    };
     /** Half of the picture's side relative to the avatar radius it is drawn around. */
-    private static final float[] FRAME_SCALE = {1.309f, 1.14f, 1.107f, 1.137f, 1.124f};
-    private static final Bitmap[] frames = new Bitmap[FRAME_RES.length];
+    private static final float[] FRAME_SCALE = {1.35f, 1.185f, 1.104f, 1.188f, 1.127f};
     private static final int DEFAULT_FRAME_COLOR = 0xFFCDCDE0;
 
     /**
      * Draws the frame around an avatar with center (cx, cy) and radius r; the frame sticks out of the circle.
+     *
+     * @return true when the frame is animated and the view has to be drawn again in {@link #FRAME_DELAY} ms
      */
-    public static void drawFrame(Canvas canvas, int type, float cx, float cy, float r, float alpha) {
-        if (type <= 0 || type > FRAME_RES.length || alpha <= 0f) {
-            return;
+    public static boolean drawFrame(Canvas canvas, int type, float cx, float cy, float r, float alpha, boolean animate) {
+        if (type <= 0 || type > FRAME_SCALE.length || alpha <= 0f) {
+            return false;
         }
         final int i = type - 1;
-        if (frames[i] == null) {
-            frames[i] = BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), FRAME_RES[i]);
-            if (frames[i] == null) {
-                return;
-            }
+        final Bitmap frame = animate ? FeathFrameAnim.current(i, SystemClock.uptimeMillis()) : FeathFrameAnim.still(i);
+        if (frame == null) {
+            return false;
         }
         final float half = r * FRAME_SCALE[i];
         rect.set(cx - half, cy - half, cx + half, cy + half);
         final int colorIdx = FeathConfig.getNickColor();
         final int a = (int) (255 * Math.min(1f, alpha));
-        framePaint.setAlpha(a);
+        // the pictures are alpha masks, so the color of the paint is the color of the frame
         if (colorIdx == COLOR_GRADIENT) {
-            framePaint.setColorFilter(null);
+            framePaint.setColor(Color.WHITE);
+            framePaint.setAlpha(a);
             final int save = canvas.saveLayer(rect, null);
-            canvas.drawBitmap(frames[i], null, rect, framePaint);
+            canvas.drawBitmap(frame, null, rect, framePaint);
             tintPaint.setShader(new SweepGradient(cx, cy, RAINBOW, null));
             tintPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
             canvas.drawRect(rect, tintPaint);
             canvas.restoreToCount(save);
         } else {
-            final int color = colorIdx >= 0 && colorIdx < COLORS.length ? COLORS[colorIdx] : DEFAULT_FRAME_COLOR;
-            framePaint.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY));
-            canvas.drawBitmap(frames[i], null, rect, framePaint);
+            framePaint.setColor(colorIdx >= 0 && colorIdx < COLORS.length ? COLORS[colorIdx] : DEFAULT_FRAME_COLOR);
+            framePaint.setAlpha(a);
+            canvas.drawBitmap(frame, null, rect, framePaint);
         }
+        return animate;
     }
 }
