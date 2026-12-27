@@ -101,4 +101,6 @@
     <string name="FeathRegDateApprox">Дата регистрации (примерно)</string>
     <string name="FeathAge">Отлега</string>
     <string name="FeathAgeNew">меньше месяца</string>
+    <string name="FeathDiscordUi">Discord-style interface</string>
+    <string name="FeathDiscordUiInfo">Groups and channels become servers on the left, topics become channels.</string>
 </resources>

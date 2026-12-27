@@ -31,6 +31,7 @@ public class FeathgramSettingsActivity extends UniversalFragment {
     private static final int ID_PARTICLES = 4;
     private static final int ID_OTHER = 5;
     private static final int ID_DEMO = 20;
+    private static final int ID_DISCORD = 21;
 
     private static final int ID_LINK_CHANNEL = 10;
     private static final int ID_LINK_CHATS = 11;
@@ -84,6 +85,9 @@ public class FeathgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_DEMO, R.drawable.msg_groups, FeathConfig.str(R.string.FeathDemo)));
         items.add(UItem.asShadow(null));
 
+        items.add(UItem.asCheck(ID_DISCORD, FeathConfig.str(R.string.FeathDiscordUi)).setChecked(FeathConfig.isDiscordUi()));
+        items.add(UItem.asShadow(FeathConfig.str(R.string.FeathDiscordUiInfo)));
+
         items.add(UItem.asHeader(FeathConfig.str(R.string.FeathLinks)));
         items.add(UItem.asButton(ID_LINK_CHANNEL, R.drawable.msg_channel, FeathConfig.str(R.string.FeathLinkChannel), "@Feathgram"));
         items.add(UItem.asButton(ID_LINK_CHATS, R.drawable.msg_groups, FeathConfig.str(R.string.FeathLinkChats), "@FeathForum"));
@@ -94,6 +98,15 @@ public class FeathgramSettingsActivity extends UniversalFragment {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_DISCORD) {
+            FeathConfig.setDiscordUi(!FeathConfig.isDiscordUi());
+            ((org.telegram.ui.Cells.TextCheckCell) view).setChecked(FeathConfig.isDiscordUi());
+            // rebuild the screens underneath so the main one changes right away
+            if (parentLayout != null) {
+                parentLayout.rebuildAllFragmentViews(false, false);
+            }
+            return;
+        }
         if (item.id == ID_GENERAL) {
             presentFragment(new FeathgramGeneralActivity());
             return;

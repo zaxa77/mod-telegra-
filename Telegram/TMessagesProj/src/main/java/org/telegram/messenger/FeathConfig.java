@@ -88,6 +88,14 @@ public class FeathConfig {
         prefs().edit().putInt("color_theme", value).apply();
     }
 
+    public static boolean isDiscordUi() {
+        return prefs().getBoolean("discordUi", false);
+    }
+
+    public static void setDiscordUi(boolean enabled) {
+        prefs().edit().putBoolean("discordUi", enabled).apply();
+    }
+
     public static boolean isChatBoltsEnabled() {
         return prefs().getBoolean("chat_bolts", false);
     }

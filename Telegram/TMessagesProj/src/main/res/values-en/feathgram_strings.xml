@@ -101,4 +101,6 @@
     <string name="FeathRegDateApprox">Registered (estimate)</string>
     <string name="FeathAge">Account age</string>
     <string name="FeathAgeNew">less than a month</string>
+    <string name="FeathDiscordUi">Discord-style interface</string>
+    <string name="FeathDiscordUiInfo">Groups and channels become servers on the left, topics become channels.</string>
 </resources>

@@ -463,7 +463,20 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         updateLayout();
         checkUnreadCount(false);
+
+        feathDiscordView = null;
+        if (org.telegram.messenger.FeathConfig.isDiscordUi()) {
+            feathDiscordView = new FeathDiscordView(context, this);
+            contentView.addView(feathDiscordView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }
         return contentView;
+    }
+
+    private FeathDiscordView feathDiscordView;
+
+    @Override
+    public boolean isLightStatusBar() {
+        return feathDiscordView == null && super.isLightStatusBar();
     }
 
     private void checkUnreadCount(boolean animated) {
@@ -857,6 +870,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     public boolean onBackPressed(boolean invoked) {
+        if (feathDiscordView != null) {
+            return true;
+        }
         final boolean result = super.onBackPressed(invoked);
         if (result) {
             final int startPosition = getStartPosition();
