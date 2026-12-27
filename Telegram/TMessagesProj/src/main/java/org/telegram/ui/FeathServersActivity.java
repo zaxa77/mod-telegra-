@@ -78,7 +78,7 @@ public class FeathServersActivity extends BaseFragment {
     @Override
     public boolean onBackPressed(boolean invoked) {
         if (overlay != null && overlay.getVisibility() == View.VISIBLE) {
-            if (invoked) closeSheet();
+            if (invoked) hideProfile();
             return false;
         }
         if (membersOpen) {
@@ -160,7 +160,7 @@ public class FeathServersActivity extends BaseFragment {
         overlay = new FrameLayout(context);
         overlay.setBackgroundColor(0x99000000);
         overlay.setVisibility(View.GONE);
-        overlay.setOnClickListener(v -> closeSheet());
+        overlay.setOnClickListener(v -> hideProfile());
         root.addView(overlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         if (channel == null) {
@@ -652,18 +652,18 @@ public class FeathServersActivity extends BaseFragment {
         if (mine) {
             body.addView(action(context, "Изменить имя", v -> ask("Имя", "Имя", u.name, text -> {
                 u.name = text;
-                closeSheet();
+                hideProfile();
                 refresh();
             })));
             body.addView(action(context, "Изменить «Обо мне»", v -> ask("Обо мне", "Пара слов", u.about, text -> {
                 u.about = text;
-                closeSheet();
+                hideProfile();
                 refresh();
             })));
             body.addView(action(context, "Сменить статус", v -> pickStatus()));
         } else {
             body.addView(action(context, "Написать сообщение", v -> {
-                closeSheet();
+                hideProfile();
                 for (FeathServersData.Channel dm : FeathServersData.directs) {
                     if (dm.dm == u) {
                         showMembers(false);
@@ -714,7 +714,7 @@ public class FeathServersActivity extends BaseFragment {
         scroll.animate().translationY(0).setDuration(220).start();
     }
 
-    private void closeSheet() {
+    private void hideProfile() {
         overlay.animate().cancel();
         overlay.setVisibility(View.GONE);
         overlay.removeAllViews();
@@ -725,7 +725,7 @@ public class FeathServersActivity extends BaseFragment {
         builder.setTitle("Статус");
         builder.setItems(FeathServersData.STATUS_NAMES, (dialog, which) -> {
             FeathServersData.ME.status = which;
-            closeSheet();
+            hideProfile();
             refresh();
         });
         showDialog(builder.create());
