@@ -94,4 +94,7 @@
     <string name="FeathPlaylistStop">Выключить музыку</string>
     <string name="FeathTrackCalm">спокойная</string>
     <string name="FeathTrackLively">весёлая</string>
+    <string name="FeathDemo">Демо функции</string>
+    <string name="FeathServers">Серверы</string>
+    <string name="FeathDemoInfo">Демо: всё на этом устройстве, с примерами людей и сообщений. Ничего никуда не отправляется, звука в голосовых каналах нет.</string>
 </resources>

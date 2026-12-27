@@ -94,4 +94,7 @@
     <string name="FeathPlaylistStop">Stop the music</string>
     <string name="FeathTrackCalm">calm</string>
     <string name="FeathTrackLively">lively</string>
+    <string name="FeathDemo">Demo features</string>
+    <string name="FeathServers">Servers</string>
+    <string name="FeathDemoInfo">A demo: everything stays on this device, with made-up people and messages. Nothing is sent anywhere and voice channels have no sound.</string>
 </resources>
