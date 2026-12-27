@@ -92,7 +92,7 @@ public class FeathgramIconActivity extends UniversalFragment {
         if (grid == null) {
             buildGrid(getContext());
         }
-        items.add(UItem.asCustom(grid, 2 * 112 + 16));
+        items.add(UItem.asCustom(grid, FeathIcons.COUNT / 4 * 112 + 16));
         items.add(UItem.asShadow(FeathConfig.str(R.string.FeathIconInfo)));
     }
 

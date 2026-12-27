@@ -60,6 +60,10 @@
     <string name="FeathIconName5">Sky</string>
     <string name="FeathIconName6">Ghost with a flag</string>
     <string name="FeathIconName7">Fluffy</string>
+    <string name="FeathIconName8">Yellow</string>
+    <string name="FeathIconName9">Pixel</string>
+    <string name="FeathIconName10">Paris at night</string>
+    <string name="FeathIconName11">Dark blue</string>
     <string name="FeathProfileBackground">Profile background</string>
     <string name="FeathSideProfile">Avatar on the left, big nickname</string>
     <string name="FeathBolts">Falling lightning</string>

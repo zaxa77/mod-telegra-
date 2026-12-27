@@ -60,6 +60,10 @@
     <string name="FeathIconName5">Небо</string>
     <string name="FeathIconName6">Призрак с флагом</string>
     <string name="FeathIconName7">Пушистик</string>
+    <string name="FeathIconName8">Жёлтый</string>
+    <string name="FeathIconName9">Пиксель</string>
+    <string name="FeathIconName10">Париж ночью</string>
+    <string name="FeathIconName11">Тёмно-синий</string>
     <string name="FeathProfileBackground">Фон профиля</string>
     <string name="FeathSideProfile">Аватарка слева, крупный ник</string>
     <string name="FeathBolts">Падающие молнии</string>

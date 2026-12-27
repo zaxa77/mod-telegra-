@@ -247,6 +247,70 @@
 
         <activity-alias
             android:enabled="false"
+            android:name="org.telegram.messenger.FeathIcon8"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:icon="@mipmap/feath_icon_8"
+            android:roundIcon="@mipmap/feath_icon_8_round"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
+            android:name="org.telegram.messenger.FeathIcon9"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:icon="@mipmap/feath_icon_9"
+            android:roundIcon="@mipmap/feath_icon_9_round"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
+            android:name="org.telegram.messenger.FeathIcon10"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:icon="@mipmap/feath_icon_10"
+            android:roundIcon="@mipmap/feath_icon_10_round"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
+            android:name="org.telegram.messenger.FeathIcon11"
+            android:targetActivity="org.telegram.ui.LaunchActivity"
+            android:icon="@mipmap/feath_icon_11"
+            android:roundIcon="@mipmap/feath_icon_11_round"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:enabled="false"
             android:name="org.telegram.messenger.VintageIcon"
             android:targetActivity="org.telegram.ui.LaunchActivity"
             android:icon="@mipmap/icon_6_launcher"
