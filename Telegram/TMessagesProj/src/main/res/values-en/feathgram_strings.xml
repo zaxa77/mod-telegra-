@@ -97,4 +97,8 @@
     <string name="FeathDemo">Demo features</string>
     <string name="FeathServers">Servers</string>
     <string name="FeathDemoInfo">A demo: everything stays on this device, with made-up people and messages. Nothing is sent anywhere and voice channels have no sound.</string>
+    <string name="FeathRegDate">Registered</string>
+    <string name="FeathRegDateApprox">Registered (estimate)</string>
+    <string name="FeathAge">Account age</string>
+    <string name="FeathAgeNew">less than a month</string>
 </resources>

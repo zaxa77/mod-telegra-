@@ -146,6 +146,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
+import org.telegram.messenger.FeathConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
@@ -688,6 +689,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int numberSectionRow;
     private int numberRow;
     public int birthdayRow;
+    private int feathIdRow, feathRegRow, feathAgeRow;
     private int setUsernameRow;
     private int bioRow;
     private int phoneSuggestionSectionRow;
@@ -4972,6 +4974,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 onMemberClick(participant, false, view);
             } else if (position == addMemberRow) {
                 openAddMember();
+            } else if (position >= 0 && (position == feathIdRow || position == feathRegRow || position == feathAgeRow)) {
+                final TLRPC.UserFull info = getMessagesController().getUserFull(userId);
+                AndroidUtilities.addToClipboard(position == feathIdRow ? String.valueOf(userId)
+                        : position == feathRegRow ? FeathAccountAge.date(userId, info) : FeathAccountAge.age(userId, info));
+                BulletinFactory.of(ProfileActivity.this).createCopyBulletin(getString(R.string.TextCopied)).show();
             } else if (position == usernameRow) {
                 processOnClickOrPress(position, view, x, y);
             } else if (position == linkedCommunityRow) {
@@ -11619,6 +11626,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         numberSectionRow = -1;
         numberRow = -1;
         birthdayRow = -1;
+        feathIdRow = feathRegRow = feathAgeRow = -1;
         setUsernameRow = -1;
         bioRow = -1;
         channelRow = -1;
@@ -11872,6 +11880,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
                 infoStartRow = rowCount;
+                // Feathgram: id, registration date and account age, always on
+                feathIdRow = rowCount++;
+                if (!isBot) {
+                    feathRegRow = rowCount++;
+                    feathAgeRow = rowCount++;
+                }
                 if (!isBot && (hasPhone || !hasInfo)) {
                     phoneRow = rowCount++;
                 }
@@ -14440,7 +14454,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     TextDetailCell detailCell = (TextDetailCell) holder.itemView;
                     boolean containsQr = false;
                     boolean containsGift = false;
-                    if (position == birthdayRow) {
+                    if (position == feathIdRow) {
+                        detailCell.setTextAndValue(String.valueOf(userId), "ID", position + 1 != infoSectionRow);
+                    } else if (position == feathRegRow) {
+                        final TLRPC.UserFull info = getMessagesController().getUserFull(userId);
+                        detailCell.setTextAndValue(FeathAccountAge.date(userId, info), FeathConfig.str(FeathAccountAge.isExact(info) ? R.string.FeathRegDate : R.string.FeathRegDateApprox), true);
+                    } else if (position == feathAgeRow) {
+                        final TLRPC.UserFull info = getMessagesController().getUserFull(userId);
+                        detailCell.setTextAndValue(FeathAccountAge.age(userId, info), FeathConfig.str(R.string.FeathAge), position + 1 != infoSectionRow);
+                    } else if (position == birthdayRow) {
                         TLRPC.UserFull userFull = getMessagesController().getUserFull(userId);
                         if (userFull != null && userFull.birthday != null) {
                             final boolean today = BirthdayController.isToday(userFull);
@@ -15303,7 +15325,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         position == clearLogsRow || position == switchBackendRow || position == setAvatarRow ||
                         position == addToGroupButtonRow || position == premiumRow || position == premiumGiftingRow ||
                         position == businessRow || position == liteModeRow || position == birthdayRow || position == channelRow ||
-                        position == starsRow || position == tonRow || position == linkedCommunityRow;
+                        position == starsRow || position == tonRow || position == linkedCommunityRow ||
+                        position == feathIdRow || position == feathRegRow || position == feathAgeRow;
             }
             if (holder.itemView instanceof UserCell) {
                 UserCell userCell = (UserCell) holder.itemView;
@@ -15331,7 +15354,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow ||
+                    position == feathIdRow || position == feathRegRow || position == feathAgeRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -16741,6 +16765,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, bizHoursRow, sparseIntArray);
             put(++pointer, bizLocationRow, sparseIntArray);
             put(++pointer, birthdayRow, sparseIntArray);
+            put(++pointer, feathIdRow, sparseIntArray);
+            put(++pointer, feathRegRow, sparseIntArray);
+            put(++pointer, feathAgeRow, sparseIntArray);
             put(++pointer, channelRow, sparseIntArray);
             put(++pointer, botStarsBalanceRow, sparseIntArray);
             put(++pointer, botTonBalanceRow, sparseIntArray);

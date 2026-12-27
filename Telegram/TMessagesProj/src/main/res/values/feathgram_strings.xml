@@ -97,4 +97,8 @@
     <string name="FeathDemo">Демо функции</string>
     <string name="FeathServers">Серверы</string>
     <string name="FeathDemoInfo">Демо: всё на этом устройстве, с примерами людей и сообщений. Ничего никуда не отправляется, звука в голосовых каналах нет.</string>
+    <string name="FeathRegDate">Дата регистрации</string>
+    <string name="FeathRegDateApprox">Дата регистрации (примерно)</string>
+    <string name="FeathAge">Отлега</string>
+    <string name="FeathAgeNew">меньше месяца</string>
 </resources>
