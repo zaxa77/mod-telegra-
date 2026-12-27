@@ -1,5 +1,9 @@
 package org.telegram.ui;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FeathConfig;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
@@ -26,16 +30,35 @@ final class FeathAccountAge {
     };
 
     /** Months counted from year 0, so that they can be subtracted. */
-    private static int realMonth(TLRPC.UserFull info) {
-        if (info == null || info.settings == null || info.settings.registration_month == null) {
+    private static int parse(String value) {
+        if (value == null) {
             return -1;
         }
-        final String[] parts = info.settings.registration_month.split("\\.");
+        final String[] parts = value.split("\\.");
         try {
             return Integer.parseInt(parts[1]) * 12 + Integer.parseInt(parts[0]) - 1;
         } catch (RuntimeException e) {
             return -1;
         }
+    }
+
+    /**
+     * The month Telegram told us, or -1. Telegram sends it only now and then (it goes away once the
+     * chat is accepted), so it is remembered on the device.
+     */
+    private static int realMonth(long id, TLRPC.UserFull info) {
+        final SharedPreferences prefs = ApplicationLoader.applicationContext.getSharedPreferences("feathregdates", Context.MODE_PRIVATE);
+        final String key = String.valueOf(id);
+        if (info != null && info.settings != null) {
+            final int month = parse(info.settings.registration_month);
+            if (month >= 0) {
+                if (!info.settings.registration_month.equals(prefs.getString(key, null))) {
+                    prefs.edit().putString(key, info.settings.registration_month).apply();
+                }
+                return month;
+            }
+        }
+        return parse(prefs.getString(key, null));
     }
 
     private static int now() {
@@ -63,12 +86,12 @@ final class FeathAccountAge {
         return (int) Math.min(now(), Math.round(month(b) + (id - b[0]) * pace));
     }
 
-    static boolean isExact(TLRPC.UserFull info) {
-        return realMonth(info) >= 0;
+    static boolean isExact(long id, TLRPC.UserFull info) {
+        return realMonth(id, info) >= 0;
     }
 
     private static int registered(long id, TLRPC.UserFull info) {
-        final int real = realMonth(info);
+        final int real = realMonth(id, info);
         return real >= 0 ? real : estimate(id);
     }
 
@@ -79,7 +102,7 @@ final class FeathAccountAge {
         c.set(month / 12, month % 12, 1);
         final Locale locale = LocaleController.getInstance().getCurrentLocale();
         final String text = new SimpleDateFormat("LLLL yyyy", locale).format(c.getTime());
-        return isExact(info) ? text : "≈ " + text;
+        return isExact(id, info) ? text : "≈ " + text;
     }
 
     static String age(long id, TLRPC.UserFull info) {
@@ -97,7 +120,7 @@ final class FeathAccountAge {
             if (s.length() > 0) s.append(' ');
             s.append(m).append(' ').append(ru ? plural(m, "месяц", "месяца", "месяцев") : m == 1 ? "month" : "months");
         }
-        return (isExact(info) ? "" : "≈ ") + s;
+        return (isExact(id, info) ? "" : "≈ ") + s;
     }
 
     private static String plural(int n, String one, String few, String many) {

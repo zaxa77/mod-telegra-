@@ -14458,7 +14458,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         detailCell.setTextAndValue(String.valueOf(userId), "ID", position + 1 != infoSectionRow);
                     } else if (position == feathRegRow) {
                         final TLRPC.UserFull info = getMessagesController().getUserFull(userId);
-                        detailCell.setTextAndValue(FeathAccountAge.date(userId, info), FeathConfig.str(FeathAccountAge.isExact(info) ? R.string.FeathRegDate : R.string.FeathRegDateApprox), true);
+                        detailCell.setTextAndValue(FeathAccountAge.date(userId, info), FeathConfig.str(FeathAccountAge.isExact(userId, info) ? R.string.FeathRegDate : R.string.FeathRegDateApprox), true);
                     } else if (position == feathAgeRow) {
                         final TLRPC.UserFull info = getMessagesController().getUserFull(userId);
                         detailCell.setTextAndValue(FeathAccountAge.age(userId, info), FeathConfig.str(R.string.FeathAge), position + 1 != infoSectionRow);
