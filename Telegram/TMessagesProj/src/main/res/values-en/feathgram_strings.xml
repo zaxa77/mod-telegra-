@@ -88,4 +88,10 @@
     <string name="FeathCardColor">Card color</string>
     <string name="FeathCardPhoto">Photo instead of color</string>
     <string name="FeathCardInfo">The look of your wallet card, visible only on this device. Picking a color removes the photo.</string>
+    <string name="FeathPlaylistFrench">French playlist</string>
+    <string name="FeathPlaylistInfo">Five Feathgram instrumentals. The music plays while the app is open. Long press removes a song you added.</string>
+    <string name="FeathPlaylistAdd">Add your own song</string>
+    <string name="FeathPlaylistStop">Stop the music</string>
+    <string name="FeathTrackCalm">calm</string>
+    <string name="FeathTrackLively">lively</string>
 </resources>

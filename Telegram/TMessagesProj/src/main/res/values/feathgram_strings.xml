@@ -88,4 +88,10 @@
     <string name="FeathCardColor">Цвет карты</string>
     <string name="FeathCardPhoto">Фото вместо цвета</string>
     <string name="FeathCardInfo">Вид твоей карты в кошельке, виден только на этом устройстве. Выбор цвета убирает фото.</string>
+    <string name="FeathPlaylistFrench">Французский плейлист</string>
+    <string name="FeathPlaylistInfo">Пять инструментальных треков Feathgram. Музыка играет, пока приложение открыто. Свою песню можно убрать долгим нажатием.</string>
+    <string name="FeathPlaylistAdd">Добавить свою песню</string>
+    <string name="FeathPlaylistStop">Выключить музыку</string>
+    <string name="FeathTrackCalm">спокойная</string>
+    <string name="FeathTrackLively">весёлая</string>
 </resources>

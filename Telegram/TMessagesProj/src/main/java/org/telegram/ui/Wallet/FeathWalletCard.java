@@ -5,10 +5,14 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.net.Uri;
+
+import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -64,13 +68,35 @@ public class FeathWalletCard {
             return null;
         }
         final float[] to = WalletGiftPalette.lch(color), stock = WalletGiftPalette.lch(0xFF088FEE);
-        final float hue = to[2] - stock[2], chroma = to[1] / stock[1], light = Math.max(.45f, Math.min(1.1f, to[0] / stock[0]));
+        // this style colors the texts on the card: keep them pale so they read on a face of the same color
+        final float hue = to[2] - stock[2], chroma = .3f * Math.min(1f, to[1] / stock[1]), light = 1.08f;
         return new float[]{hue, chroma, light, hue, chroma, light, .5f, .5f, 0, 0};
     }
 
-    /** Draws the picked photo over the card face, in card space. */
-    static void drawPhoto(Canvas canvas, float w, float h, Paint paint) {
+    private static Shader face, gloss;
+    private static int faceColor;
+
+    /** Paints the face itself with the picked photo or color, in card space. */
+    static void drawFace(Canvas canvas, float w, float h, Paint paint) {
         if (!isPhoto()) {
+            final int color = getColor();
+            if (color == 0) {
+                return;
+            }
+            if (face == null || faceColor != color) {
+                faceColor = color;
+                face = new LinearGradient(0, 0, w, h, new int[]{
+                        ColorUtils.blendARGB(color, 0xFFFFFFFF, .18f), color, ColorUtils.blendARGB(color, 0xFF000000, .38f)
+                }, new float[]{0f, .45f, 1f}, Shader.TileMode.CLAMP);
+                gloss = new LinearGradient(w * .1f, 0, w * .75f, h, new int[]{0x00FFFFFF, 0x24FFFFFF, 0x00FFFFFF},
+                        new float[]{.25f, .45f, .65f}, Shader.TileMode.CLAMP);
+            }
+            paint.setColor(0xFFFFFFFF);
+            paint.setShader(face);
+            canvas.drawRect(0, 0, w, h, paint);
+            paint.setShader(gloss);
+            canvas.drawRect(0, 0, w, h, paint);
+            paint.setShader(null);
             return;
         }
         if (!loaded) {

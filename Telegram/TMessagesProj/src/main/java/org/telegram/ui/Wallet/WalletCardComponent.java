@@ -434,8 +434,9 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
     }
 
     void setStickerStyle(float[] style) {
-        if (style == null && feathCard) {
-            style = FeathWalletCard.style();
+        if (feathCard) {
+            final float[] own = FeathWalletCard.style();
+            if (own != null) style = own;
         }
         stickerStyle = style;
         updateDiamondSpriteTint();

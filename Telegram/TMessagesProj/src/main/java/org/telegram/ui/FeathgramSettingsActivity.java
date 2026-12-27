@@ -108,8 +108,11 @@ public class FeathgramSettingsActivity extends UniversalFragment {
             presentFragment(new FeathgramParticlesActivity());
             return;
         }
+        if (item.id == ID_OTHER) {
+            presentFragment(new FeathgramOtherActivity());
+            return;
+        }
         switch (item.id) {
-            case ID_OTHER:
             case ID_LINK_CHANNEL:
             case ID_LINK_CHATS:
             case ID_LINK_TRANSLATION:

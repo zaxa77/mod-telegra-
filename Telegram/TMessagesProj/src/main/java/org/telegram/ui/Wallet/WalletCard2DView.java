@@ -55,8 +55,10 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
     }
 
     void setStickerStyle(float[] style) {
-        if (style == null && feathCard) {
-            style = FeathWalletCard.style();
+        if (feathCard) {
+            // the picked look wins over whatever style the screen brings
+            final float[] own = FeathWalletCard.style();
+            if (own != null) style = own;
         }
         gradientSurface.style = style;
         projectedCard.invalidate();
@@ -669,7 +671,8 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
         @Override
         protected void dispatchDraw(Canvas canvas) {
             // Depth is already projected in screen space, independently of the front face.
-            if (material != null) material.drawDepth(canvas, gradientSurface.style);
+            // Feathgram: the own card has no outline and no side edge
+            if (material != null && !feathCard) material.drawDepth(canvas, gradientSurface.style);
             if (!validProjection) return;
             int save = canvas.save();
             canvas.concat(projection);
@@ -717,7 +720,7 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
             canvas.scale(getWidth() / 336f, getHeight() / 205f);
             if (material != null) material.drawSurface(canvas, style);
             else canvas.drawColor(WalletGiftPalette.card2DEdgeTone(0xff088fee, style));
-            if (feathCard) FeathWalletCard.drawPhoto(canvas, 336, 205, feathPaint);
+            if (feathCard) FeathWalletCard.drawFace(canvas, 336, 205, feathPaint);
             canvas.restoreToCount(save);
         }
     }
@@ -740,7 +743,7 @@ public class WalletCard2DView extends FrameLayout implements SensorEventListener
             }
             if (material != null) material.drawStars(canvas, !backFacing && hasCardNumber);
             if (material != null && !backFacing) material.drawQr(canvas);
-            if (material != null) material.drawRim(canvas);
+            if (material != null && !feathCard) material.drawRim(canvas);
             canvas.restoreToCount(save);
         }
     }
