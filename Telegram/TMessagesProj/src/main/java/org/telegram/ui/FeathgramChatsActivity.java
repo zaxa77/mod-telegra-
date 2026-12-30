@@ -64,7 +64,7 @@ public class FeathgramChatsActivity extends UniversalFragment {
         return new CharSequence[]{
                 FeathConfig.str(R.string.FeathUiDefault), FeathConfig.str(R.string.FeathThemeBlack),
                 FeathConfig.str(R.string.FeathThemeBlue), FeathConfig.str(R.string.FeathThemeGold),
-                FeathConfig.str(R.string.FeathThemeParis)
+                FeathConfig.str(R.string.FeathThemeParis), FeathConfig.str(R.string.FeathThemeLavender)
         };
     }
 
