@@ -690,6 +690,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int numberRow;
     public int birthdayRow;
     private int feathIdRow, feathRegRow, feathAgeRow;
+    /** Feathgram: registration date and age are shown after a tap on the arrow next to the ID. */
+    private boolean feathDatesShown;
     private int setUsernameRow;
     private int bioRow;
     private int phoneSuggestionSectionRow;
@@ -11882,7 +11884,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 infoStartRow = rowCount;
                 // Feathgram: id, registration date and account age, always on
                 feathIdRow = rowCount++;
-                if (!isBot) {
+                if (!isBot && feathDatesShown) {
                     feathRegRow = rowCount++;
                     feathAgeRow = rowCount++;
                 }
@@ -14454,7 +14456,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     TextDetailCell detailCell = (TextDetailCell) holder.itemView;
                     boolean containsQr = false;
                     boolean containsGift = false;
+                    boolean containsFeathArrow = false;
+                    if (position != feathIdRow) {
+                        // cells are reused, so the turned arrow must not stay on other rows
+                        detailCell.getImageView().animate().cancel();
+                        detailCell.getImageView().setRotation(0);
+                    }
                     if (position == feathIdRow) {
+                        final TLRPC.User idUser = getMessagesController().getUser(userId);
+                        containsFeathArrow = idUser != null && !idUser.bot;
                         detailCell.setTextAndValue(String.valueOf(userId), "ID", position + 1 != infoSectionRow);
                     } else if (position == feathRegRow) {
                         final TLRPC.UserFull info = getMessagesController().getUserFull(userId);
@@ -14641,6 +14651,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             detailCell.setImage(drawable, LocaleController.getString(R.string.GiftPremium));
                             detailCell.setImageClickListener(ProfileActivity.this::onTextDetailCellImageClicked);
                         }
+                    } else if (containsFeathArrow) {
+                        Drawable drawable = ContextCompat.getDrawable(detailCell.getContext(), R.drawable.arrow_more).mutate();
+                        drawable.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteGrayText2), PorterDuff.Mode.SRC_IN));
+                        detailCell.setImage(drawable, FeathConfig.str(R.string.FeathRegDate));
+                        detailCell.getImageView().setRotation(feathDatesShown ? 180 : 0);
+                        detailCell.setImageClickListener(v -> {
+                            feathDatesShown = !feathDatesShown;
+                            v.animate().rotation(feathDatesShown ? 180 : 0).setDuration(200).start();
+                            updateListAnimated(false);
+                        });
                     } else if (containsQr) {
                         Drawable drawable = ContextCompat.getDrawable(detailCell.getContext(), R.drawable.header_qr_24);
                         drawable.setColorFilter(new PorterDuffColorFilter(dontApplyPeerColor(getContentColor(Theme.key_actionBarDefaultIcon), false), PorterDuff.Mode.MULTIPLY));
